@@ -103,12 +103,12 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 <main>
   <div class="wheel" id="wheel">
     <div class="hub"><small>kalan süre</small><div class="time" id="time">180</div>
-      <div class="cnt"><b style="background:var(--ok)" id="cOk" title="Doğru">0</b><b style="background:var(--bad)" id="cBad" title="Yanlış">0</b><b style="background:#9a7a88" id="cPas" title="Kalan">29</b></div></div>
+      <div class="cnt"><b style="background:var(--ok)" id="cOk" title="Doğru">0</b><b style="background:var(--bad)" id="cBad" title="Yanlış">0</b><b style="background:#9a7a88" id="cPas" title="Kalan">28</b></div></div>
   </div>
 
   <section class="panel" id="setup">
     <h2>Hazır mısın?</h2>
-    <p>Alfabedeki 29 harf için birer soru gelecek. Cevabını yaz ve Enter'a bas; emin değilsen pas geç. Pas geçtiğin harfler turun sonunda yeniden sorulur.</p>
+    <p>Alfabedeki 28 harf için birer soru gelecek. Cevabını yaz ve Enter'a bas; emin değilsen pas geç. Pas geçtiğin harfler turun sonunda yeniden sorulur.</p>
     <span class="lbl" id="catL">Kategoriler</span>
     <div class="chips" id="cats" role="group" aria-labelledby="catL"></div>
     <div class="links"><button type="button" id="all">Hepsini seç</button><button type="button" id="none">Hiçbirini seçme</button></div>
@@ -154,8 +154,8 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 <script src="sorular.js"></script>
 <script>
 {
-const LET="ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ".split('');
-const CATS=[["G","Genel kültür","#8a5a9e"],["C","Coğrafya","#1f8a8a"],["T","Tarih","#b5651d"],["B","Bilim","#2f6fd0"],["S","Spor","#d0402f"],["E","Sanat ve edebiyat","#c03a7a"],["Y","Yemek","#c07c00"],["D","Doğa ve hayvanlar","#3c8f3c"],["K","Senin soruların","#5b1640"]];
+const LET="ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ".split('');
+const CATS=[["H","Günlük hayat","#4f6b8a"],["G","Genel kültür","#8a5a9e"],["C","Coğrafya","#1f8a8a"],["T","Tarih","#b5651d"],["B","Bilim","#2f6fd0"],["S","Spor","#d0402f"],["E","Sanat ve edebiyat","#c03a7a"],["Y","Yemek","#c07c00"],["D","Doğa ve hayvanlar","#3c8f3c"],["K","Senin soruların","#5b1640"]];
 const CAT=Object.fromEntries(CATS.map(c=>[c[0],{n:c[1],c:c[2]}]));
 const $=id=>document.getElementById(id);
 const up=s=>s.trim().toLocaleUpperCase('tr').replace(/\s+/g,' ');
@@ -193,7 +193,8 @@ $('snd').addEventListener('click',()=>{setSound(!soundOn);if(soundOn)SFX.ok()});
 setSound(soundOn);
 
 // --- kategoriler
-let sel=new Set(store.get('pp-cats',CATS.slice(0,8).map(c=>c[0])));
+let sel=new Set(store.get('pp-cats',CATS.slice(0,9).map(c=>c[0])));
+if(!store.get('pp-cats-h',false)){sel.add('H');store.set('pp-cats-h',true);store.set('pp-cats',[...sel])}
 function drawCats(){
   $('cats').innerHTML=CATS.filter(c=>c[0]!=='K'||custom.length).map(([k,n,c])=>{
     const cnt=k==='K'?custom.length:BANK.filter(x=>x.k===k).length;
@@ -243,7 +244,7 @@ let st=null,timer=null;
 // Claude sanat eserinin içinde mikrofon yalnızca "dictation" yeteneğiyle açılır; tarayıcının kendi
 // konuşma tanıması orada engellidir. Doğal (Claude) ses konuşurken mikrofon dinleyemez, bu yüzden
 // doğal seste "bas-konuş" kullanılır: Boşluk tuşu ya da Konuş düğmesi, cevaptan sonra mikrofon kapanır.
-const NAMES={A:'a',B:'be',C:'ce',Ç:'çe',D:'de',E:'e',F:'fe',G:'ge',Ğ:'yumuşak ge',H:'he',I:'ı',İ:'i',J:'je',K:'ke',L:'le',M:'me',N:'ne',O:'o',Ö:'ö',P:'pe',R:'re',S:'se',Ş:'şe',T:'te',U:'u',Ü:'ü',V:'ve',Y:'ye',Z:'ze'};
+const NAMES={A:'a',B:'be',C:'ce',Ç:'çe',D:'de',E:'e',F:'fe',G:'ge',H:'he',I:'ı',İ:'i',J:'je',K:'ke',L:'le',M:'me',N:'ne',O:'o',Ö:'ö',P:'pe',R:'re',S:'se',Ş:'şe',T:'te',U:'u',Ü:'ü',V:'ve',Y:'ye',Z:'ze'};
 const CVOICES=[['buttery','Yumuşak'],['airy','Hafif'],['glassy','Berrak'],['rounded','Tok']];
 let tts=null,dic=null,ready=false,speaking=false,lastSpoke=0,wantMic=false,rec=null,micOn=false,taken=false;
 const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})()||!!window.claude;

@@ -1,6 +1,6 @@
 // Passaparola soru bankası
 // Biçim: kategori | harf | soru | cevap (birden fazla kabul edilen cevap "/" ile ayrılır)
-// Kategoriler: G genel kültür, C coğrafya, T tarih, B bilim, S spor, E sanat ve edebiyat, Y yemek, D doğa ve hayvanlar
+// Kategoriler: H günlük hayat, G genel kültür, C coğrafya, T tarih, B bilim, S spor, E sanat ve edebiyat, Y yemek, D doğa ve hayvanlar
 // Cevap harfle başlamıyorsa oyun "harfini içerir" diye gösterir.
 window.SORULAR = `
 C|A|Türkiye'nin başkenti|ANKARA
@@ -173,25 +173,22 @@ G|G|Dünyaya ışık ve ısı veren yıldız|GÜNEŞ
 G|G|Görme organımız|GÖZ
 G|G|Yağmurdan sonra gökyüzünde beliren renkli yay|GÖKKUŞAĞI
 
-C|Ğ|Türkiye'nin en yüksek dağı|AĞRI/AĞRI DAĞI
-C|Ğ|Bodrum ve Marmaris'in bağlı olduğu il|MUĞLA
-C|Ğ|Bursa'daki kayak merkezinin bulunduğu dağ|ULUDAĞ
-C|Ğ|İstanbul'da Asya ile Avrupa'yı ayıran su yolu|BOĞAZ/İSTANBUL BOĞAZI
-T|Ğ|Osmanlı padişahlarının imza yerine kullandığı süslü işaret|TUĞRA
-T|Ğ|Türkmenlerin atası sayılan, 24 boydan oluşan Türk topluluğu|OĞUZ/OĞUZLAR
-T|Ğ|Büyük Selçuklu Devleti'nin ilk sultanı ... Bey|TUĞRUL
-B|Ğ|Besinlerin emildiği, ince ve kalın olarak ikiye ayrılan sindirim organı|BAĞIRSAK
-B|Ğ|Kalbin ve akciğerlerin bulunduğu vücut bölümü|GÖĞÜS
-S|Ğ|Zirvelere tırmanma sporu|DAĞCILIK
-S|Ğ|Kırkpınar'da zeytinyağı sürülerek yapılan güreş: ... güreş|YAĞLI
-Y|Ğ|Sütün mayalanmasıyla elde edilen, ayranı da yapılan besin|YOĞURT
-Y|Ğ|Doğrarken göz yaşartan sebze|SOĞAN
-D|Ğ|Tepeden çok daha yüksek yeryüzü şekli|DAĞ
-D|Ğ|Gökten damla damla düşen su|YAĞMUR
-D|Ğ|Hem karada hem suda yaşayan, vıraklayan hayvan|KURBAĞA
-D|Ğ|Canlı ve cansız varlıkların tümü, tabiat|DOĞA
-G|Ğ|Dikiş dikmeye yarayan ince, sivri uçlu araç|İĞNE
-G|Ğ|Okulda ders veren kişi|ÖĞRETMEN
+C|A|Türkiye'nin en yüksek dağı|AĞRI/AĞRI DAĞI
+C|M|Bodrum ve Marmaris'in bağlı olduğu il|MUĞLA
+C|B|İstanbul'da Asya ile Avrupa'yı ayıran su yolu|BOĞAZ/İSTANBUL BOĞAZI
+T|T|Osmanlı padişahlarının imza yerine kullandığı süslü işaret|TUĞRA
+T|O|Türkmenlerin atası sayılan, 24 boydan oluşan Türk topluluğu|OĞUZ/OĞUZLAR
+T|T|Büyük Selçuklu Devleti'nin ilk sultanı ... Bey|TUĞRUL
+B|B|Besinlerin emildiği, ince ve kalın olarak ikiye ayrılan sindirim organı|BAĞIRSAK
+B|G|Kalbin ve akciğerlerin bulunduğu vücut bölümü|GÖĞÜS
+S|D|Zirvelere tırmanma sporu|DAĞCILIK
+S|Y|Kırkpınar'da zeytinyağı sürülerek yapılan güreş: ... güreş|YAĞLI
+Y|S|Doğrarken göz yaşartan sebze|SOĞAN
+D|D|Tepeden çok daha yüksek yeryüzü şekli|DAĞ
+D|K|Hem karada hem suda yaşayan, vıraklayan hayvan|KURBAĞA
+D|D|Canlı ve cansız varlıkların tümü, tabiat|DOĞA
+G|İ|Dikiş dikmeye yarayan ince, sivri uçlu araç|İĞNE
+G|Ö|Okulda ders veren kişi|ÖĞRETMEN
 
 C|H|Lale ve yel değirmenleriyle ünlü, başkenti Amsterdam olan ülke|HOLLANDA
 C|H|Tac Mahal'in bulunduğu ülke|HİNDİSTAN
@@ -658,4 +655,125 @@ C|M|Dünyanın çevresini dolaşan ilk sefere öncülük eden Portekizli denizci
 C|M|Çin'e gidip anılarını yazdıran Venedikli gezgin|MARCO POLO
 D|J|Kırmızı bereli ünlü Fransız deniz kaşifi ve belgeselci|JACQUES COUSTEAU/JAK KUSTO
 Y|N|Tuzu dirseğinden serpmesiyle ünlenen Türk kasap ve şef ... Gökçe|NUSRET
+`;
+
+// --- Günlük hayat
+window.SORULAR += `
+H|A|Ayağımıza giydiğimiz, bağcıklı olabilen giysi|AYAKKABI
+H|A|Kapıyı kilitleyip açmaya yarayan küçük metal araç|ANAHTAR
+H|A|Kendimizi görmek için baktığımız yansıtıcı cam|AYNA
+H|A|Binalarda katlar arasında insan taşıyan kabin|ASANSÖR
+H|A|Güneş battıktan sonra gelen, günün son bölümü|AKŞAM
+H|B|Su ya da çay içtiğimiz kap|BARDAK
+H|B|Üşümemek için üstümüze örttüğümüz kalın örtü|BATTANİYE
+H|B|Evin dışarıya taşan, korkuluklu bölümü|BALKON
+H|B|Yemekten sonra yıkanan kirli tabak, çatal ve tencereler|BULAŞIK
+H|B|Evde yıkandığımız oda|BANYO
+H|C|Pantolonda ya da cekette bir şey koymaya yarayan küçük bölme|CEP
+H|C|Gömleğin üstüne giyilen, önü düğmeli giysi|CEKET
+H|C|Pencerelerde kullanılan saydam malzeme|CAM
+H|C|Sokaktan geniş, iki yanında dükkânlar olan yol|CADDE
+H|Ç|Okula giderken kitaplarımızı koyduğumuz taşıma aracı|ÇANTA
+H|Ç|Yemek yerken kullanılan dişli sofra aracı|ÇATAL
+H|Ç|Kirli giysileri yıkayan ev aleti: ... makinesi|ÇAMAŞIR
+H|Ç|Dükkânların bir arada bulunduğu alışveriş yeri|ÇARŞI
+H|Ç|Masada ya da dolapta içeri dışarı kayan göz|ÇEKMECE
+H|D|Giysileri koyduğumuz kapaklı eşya|DOLAP
+H|D|Macun sürülerek ağız temizliğinde kullanılan araç|DİŞ FIRÇASI
+H|D|Otobüsün yolcu almak için durduğu yer|DURAK
+H|D|Bir şeylerin satıldığı küçük işyeri|DÜKKAN
+H|D|Ayakta, yukarıdan akan suyla yıkanma|DUŞ
+H|E|Kışın ellerimizi korumak için taktığımız giysi|ELDİVEN
+H|E|İlaç satın aldığımız yer|ECZANE
+H|E|Telefonda ya da televizyonda görüntünün çıktığı yüzey|EKRAN
+H|E|"Geç"in karşıtı|ERKEN
+H|F|Elektrik, su ve doğal gaz için ayda bir gelen ödeme belgesi|FATURA
+H|F|Saç taramaya ya da boya yapmaya yarayan kıllı araç|FIRÇA
+H|F|Kahve içilen küçük, kulplu kap|FİNCAN
+H|F|Telefonla ya da makineyle çekilen görüntü|FOTOĞRAF
+H|F|Montun önünü kapatan dişli, kayar kapama|FERMUAR
+H|G|Daha iyi görmek için taktığımız camlı araç|GÖZLÜK
+H|G|Her gün basılan haber kâğıdı|GAZETE
+H|G|Yakalı, düğmeli üst giysi|GÖMLEK
+H|G|Arabanın konduğu kapalı yer|GARAJ
+H|G|Güneşin battığı karanlık zaman|GECE
+H|H|Yıkandıktan sonra kurulandığımız bez|HAVLU
+H|H|Yere serilen desenli, kalın örtü|HALI
+H|H|Doğum gününde verilen armağan|HEDİYE
+H|H|Önü düğmeli, örgü üst giysi|HIRKA
+H|H|Sesi yükselterek dışarı veren cihaz|HOPARLÖR
+H|I|Dudakları büzerek çıkarılan ince ses|ISLIK
+H|I|Odayı ısıtan elektrikli alet|ISITICI
+H|İ|Hastalanınca doktorun yazdığı tedavi maddesi|İLAÇ
+H|İ|Bilgisayarları dünya çapında birbirine bağlayan ağ|İNTERNET
+H|İ|Vapurun yanaştığı yer|İSKELE
+H|İ|Mağazalarda fiyatların düşürülmesi|İNDİRİM
+H|J|Tıraş olmaya yarayan ince, keskin bıçak|JİLET
+H|J|Pencerelere takılan, şeritli güneşlik|JALUZİ
+H|J|Tekerlekte lastiğin oturduğu metal kısım|JANT
+H|K|Yazı yazmaya yarayan araç|KALEM
+H|K|Odaya girip çıktığımız, açılıp kapanan bölüm|KAPI
+H|K|Çorba içmeye yarayan sofra aracı|KAŞIK
+H|K|Oturma odasındaki rahat, kollu oturak|KOLTUK
+H|K|Televizyonu uzaktan açıp kapatan alet|KUMANDA
+H|L|Odayı aydınlatan elektrikli araç|LAMBA
+H|L|Elimizi yüzümüzü yıkadığımız musluklu tekne|LAVABO
+H|L|Para ödeyerek yemek yediğimiz yer|LOKANTA/RESTORAN
+H|L|Arabanın tekerleğini saran kauçuk|LASTİK
+H|M|Kâğıt kesmeye yarayan iki ağızlı alet|MAKAS
+H|M|Zarfa konup postayla gönderilen yazı|MEKTUP
+H|M|Suyu açıp kapattığımız vana|MUSLUK
+H|M|Kışın giyilen kalın dış giysi|MONT
+H|M|Gıda ve temizlik ürünleri satılan dükkân|MARKET
+H|N|Gece ve tatilde de açık olan eczane: ... eczane|NÖBETÇİ
+H|N|Çivi, vida, boya gibi malzemeler satan dükkân|NALBUR/HIRDAVATÇI
+H|N|Havadaki su buharı; yazın sıcağı daha bunaltıcı yapar|NEM
+H|O|Şehir içinde çok yolcu taşıyan büyük taşıt|OTOBÜS
+H|O|Evin duvarlarla ayrılmış bölümlerinden her biri|ODA
+H|O|Arabaların park edildiği alan|OTOPARK
+H|O|Çocukların oynadığı nesne|OYUNCAK
+H|Ö|Mutfakta kıyafeti korumak için giyilen giysi|ÖNLÜK
+H|Ö|Hata yapınca dilenen şey|ÖZÜR
+H|Ö|Soğuk algınlığında boğazdan gelen sert ses|ÖKSÜRÜK
+H|P|Odaya ışığın girdiği camlı açıklık|PENCERE
+H|P|Pencereyi örten kumaş|PERDE
+H|P|Uyurken giyilen rahat giysi|PİJAMA
+H|P|Elektrikli aletleri taktığımız duvardaki yuva|PRİZ
+H|P|Mektupları dağıtan kişi|POSTACI
+H|R|Haber ve müzik dinlenen yayın cihazı|RADYO
+H|R|Doktora gitmeden önce alınan görüşme zamanı|RANDEVU
+H|R|Kitapların dizildiği duvar tahtası|RAF
+H|R|Doktorun ilaçları yazdığı kâğıt|REÇETE
+H|S|Ellerimizi yıkarken köpürttüğümüz temizlik maddesi|SABUN
+H|S|Tek kişilik, arkalıklı oturak|SANDALYE
+H|S|Evlerin arasındaki dar yol|SOKAK
+H|S|Öğrencilerin bilgisinin ölçüldüğü yoklama|SINAV
+H|S|Yerleri temizleyen alet|SÜPÜRGE
+H|Ş|Telefonun pilini dolduran alet: ... aleti|ŞARJ
+H|Ş|Saç yıkamaya yarayan sıvı|ŞAMPUAN
+H|Ş|Başa giyilen, güneşten koruyan giysi|ŞAPKA
+H|Ş|Suyun konduğu dar ağızlı kap|ŞİŞE
+H|Ş|Otobüs ya da taksi kullanan kişi|ŞOFÖR
+H|T|Uzaktaki biriyle konuşmaya yarayan cihaz|TELEFON
+H|T|Yemek pişirilen derin kap|TENCERE
+H|T|Yemeğin konduğu yassı kap|TABAK
+H|T|Evde giyilen, arkası açık ayakkabı|TERLİK
+H|T|Okulların kapandığı dinlenme dönemi|TATİL
+H|U|"Pahalı"nın karşıtı|UCUZ
+H|U|İşini çok iyi bilen zanaatkâr|USTA
+H|Ü|Okulda ya da işte giyilen tek tip kıyafet|ÜNİFORMA
+H|Ü|Bir iş ya da hizmet karşılığında ödenen para|ÜCRET
+H|Ü|"Mutlu"nun karşıtı, kederli|ÜZGÜN
+H|V|İstanbul'da iki yaka arasında yolcu taşıyan gemi|VAPUR
+H|V|Yolculukta eşya koyduğumuz tekerlekli çanta|VALİZ/BAVUL
+H|V|Mağazaların camlı sergi bölümü|VİTRİN
+H|V|Ayrılırken söylenen son söz|VEDA
+H|Y|Uyurken başımızı koyduğumuz yumuşak şey|YASTIK
+H|Y|Üzerinde uyuduğumuz eşya|YATAK
+H|Y|Kışın üstümüze örttüğümüz, içi dolgulu kalın örtü|YORGAN
+H|Y|Ateşin kontrolsüz yayılması; itfaiye çağırırız|YANGIN
+H|Z|Mektubu koyduğumuz kâğıt kılıf|ZARF
+H|Z|Fiyatların artması|ZAM
+H|Z|Binanın giriş katı: ... kat|ZEMİN
+H|Z|Halkaların birbirine geçmesiyle oluşan dizi|ZİNCİR
 `;
