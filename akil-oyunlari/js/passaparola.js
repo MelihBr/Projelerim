@@ -1,158 +1,3 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Passaparola</title>
-<meta name="claude:search" content="Türkçe bir passaparola kelime oyunu: alfabedeki her harf için bir soru gelir, oyuncu cevabı yazar ya da pas geçer. Coğrafya, tarih, bilim, spor, sanat, yemek, doğa ve genel kültür kategorilerinden yüzlerce soru vardır; ses efektleri vardır; sorular sesli okunabilir ve cevaplar mikrofonla verilebilir. Harfler bir çark üzerinde dizilidir; doğrular yeşil, yanlışlar kırmızı olur. Alfabe çarkı, harf yarışması, bilgi yarışması.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-/* VOICE: lively family quiz night, warm and quick
-   IDEA: a ring of wooden letter tiles around a stopwatch
-   PICTURE: the letter wheel itself, tiles changing colour as you play
-   COLOUR and TYPE: deep wine stage, cream tiles, sunflower current, green/red verdicts; Fredoka + Nunito
-   LAYOUT: wheel left, question card right; stacked on phones */
-:root{color-scheme:light dark;
---bg:light-dark(#f7ecdf,#2a0d20);--stage:light-dark(#5b1640,#3d1030);--ink:light-dark(#2a0d20,#f7ecdf);
---card:light-dark(#fffaf3,#4a1538);--line:light-dark(#e6d2bd,#6b2752);--muted:light-dark(#7a5a68,#d4b8c6);
---tile:#f6e4c8;--tileInk:#4a1538;--cur:#ffc93c;--ok:#2fbf71;--bad:#ef4b4b}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Fredoka,Nunito,sans-serif}
-header{background:var(--stage);color:#f7ecdf;padding:18px max(5vw,16px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-header div{flex:1 1 260px}
-header h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.05;font-weight:700}
-header p{margin:4px 0 0;color:#e7c9d8;font-size:15px}
-#snd{flex:none;background:#ffffff1f;color:#fff;border:2px solid #ffffff40;padding:0 16px}
-main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.wheel{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto;container-type:inline-size;--s:clamp(24px,8.2cqw,46px)}
-.wheel::before{content:"";position:absolute;inset:2%;border-radius:50%;background:radial-gradient(circle at 50% 40%,#7a2357,var(--stage) 70%);box-shadow:inset 0 -10px 30px #0005,0 14px 40px #2a0d2055}
-.t{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);border-radius:50%;display:grid;place-items:center;
-font:600 calc(var(--s)*.5)/1 Fredoka,sans-serif;background:var(--tile);color:var(--tileInk);box-shadow:inset 0 -3px 0 #0002,0 2px 4px #0004;
-transform:rotate(var(--a)) translate(42cqw) rotate(calc(-1*var(--a)));transition:background .25s}
-.t.cur{background:var(--cur);transform:rotate(var(--a)) translate(42cqw) rotate(calc(-1*var(--a))) scale(1.22);z-index:2;box-shadow:0 0 0 3px #fff8,0 4px 10px #0006}
-.t.ok{background:var(--ok);color:#fff}.t.bad{background:var(--bad);color:#fff}
-.t.pas{outline:3px dashed var(--cur);outline-offset:2px}
-.t.pop{animation:pop .35s}
-@keyframes pop{50%{filter:brightness(1.3)}}
-.hub{position:absolute;inset:27%;border-radius:50%;background:#fffaf3;color:#4a1538;display:grid;place-content:center;text-align:center;box-shadow:0 6px 20px #0005,inset 0 -6px 0 #0001}
-.hub .time{font:700 clamp(34px,13cqw,64px)/1 Fredoka,sans-serif;font-variant-numeric:tabular-nums}
-.hub .time.low{color:var(--bad)}
-.hub small{font-size:13px;color:#7a5a68;font-weight:600}
-.cnt{display:flex;gap:8px;justify-content:center;margin-top:6px;font:600 15px Fredoka,sans-serif}
-.cnt b{display:inline-block;min-width:2.1em;padding:2px 6px;border-radius:99px;color:#fff}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px #2a0d2018}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.hint{display:inline-flex;align-items:center;gap:10px;font:600 17px Fredoka,sans-serif;color:var(--muted)}
-.hint .big{width:52px;height:52px;border-radius:50%;background:var(--cur);color:#4a1538;display:grid;place-items:center;font-size:28px}
-.tag{font:600 14px Fredoka,sans-serif;padding:4px 12px;border-radius:99px;color:#fff;white-space:nowrap}
-.q{font-size:clamp(20px,2.4vw,26px);line-height:1.3;margin:14px 0 18px;min-height:3.9em;font-weight:600;text-wrap:balance}
-input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
-:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
-#ans{font:600 22px Fredoka,sans-serif;text-transform:uppercase;letter-spacing:.04em}
-#ans.shake{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-button{font:600 17px Fredoka,sans-serif;min-height:48px;padding:0 20px;border-radius:14px;border:0;cursor:pointer;background:var(--stage);color:#fff;flex:1 1 auto}
-button.alt{background:var(--cur);color:#4a1538}
-button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-button:disabled{opacity:.45;cursor:default}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{flex:0 1 auto;min-height:44px;padding:0 14px;font-size:15px;background:transparent;color:var(--ink);border:2px solid var(--line);display:inline-flex;align-items:center;gap:8px}
-.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.chip small{color:var(--muted);font:600 13px Nunito,sans-serif}
-.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
-.chip[aria-pressed=true] i{background:#fff}.chip[aria-pressed=true] small{color:#ffffffcc}
-.links{display:flex;gap:14px;margin-top:8px;font-size:14px}
-.links button{flex:none;min-height:32px;padding:0;background:none;color:var(--muted);text-decoration:underline;font:600 14px Nunito,sans-serif}
-.keys{font-size:13px;color:var(--muted);margin-top:12px}
-.flash{min-height:1.6em;font-weight:800;margin-top:10px}
-.flash.ok{color:var(--ok)}.flash.bad{color:var(--bad)}
-.hide{display:none!important}
-h2{font-size:28px;line-height:1.1;margin:0 0 10px}
-label,.lbl{font-weight:700;font-size:15px;display:block;margin:16px 0 8px}
-details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
-summary{cursor:pointer;font-weight:700;min-height:32px}
-textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
-.note{font-size:13px;color:var(--muted)}
-.score{font:700 clamp(40px,8vw,64px)/1 Fredoka,sans-serif;margin:8px 0}
-.res{max-height:320px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:14px}
-.res div{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:15px;align-items:center}
-.res div:last-child{border:0}
-.res i{font:600 18px Fredoka,sans-serif;font-style:normal;border-radius:50%;width:1.8em;height:1.8em;display:grid;place-items:center;color:#fff}
-.res span{color:var(--muted)}.res em{font-style:normal;font-weight:800;white-space:nowrap}
-.opts{display:grid;gap:8px;margin-top:4px}
-.sw{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
-.sw input{width:22px;height:22px;accent-color:var(--stage);flex:none}
-.vrow{display:flex;flex-wrap:wrap;gap:8px}.vrow select{flex:1 1 180px;width:auto;padding:10px 12px}.vrow button{flex:0 0 auto;min-height:46px}
-#mic{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px}
-#mic i{width:12px;height:12px;border-radius:50%;background:#ffffff80}
-#mic[aria-pressed=true]{background:var(--bad)}
-#mic[aria-pressed=true] i{background:#fff;animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.3}}
-.heard{font-size:14px;color:var(--muted);min-height:1.5em;margin-top:6px}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.wheel{max-width:460px}}
-@media(prefers-reduced-motion:reduce){.t{transition:none}.t.pop,#ans.shake,#mic i{animation:none}}
-</style>
-</head>
-<body>
-<header><div><h1>Passaparola</h1><p>Her harfe bir soru. Bilemediğin harfi pas geç, süre bitmeden geri dön.</p></div>
-<button id="snd" type="button" aria-pressed="true">Ses: açık</button></header>
-<main>
-  <div class="wheel" id="wheel">
-    <div class="hub"><small>kalan süre</small><div class="time" id="time">180</div>
-      <div class="cnt"><b style="background:var(--ok)" id="cOk" title="Doğru">0</b><b style="background:var(--bad)" id="cBad" title="Yanlış">0</b><b style="background:#9a7a88" id="cPas" title="Kalan">28</b></div></div>
-  </div>
-
-  <section class="panel" id="setup">
-    <h2>Hazır mısın?</h2>
-    <p>Alfabedeki 28 harf için birer soru gelecek. Cevabını yaz ve Enter'a bas; emin değilsen pas geç. Pas geçtiğin harfler turun sonunda yeniden sorulur.</p>
-    <span class="lbl" id="catL">Kategoriler</span>
-    <div class="chips" id="cats" role="group" aria-labelledby="catL"></div>
-    <div class="links"><button type="button" id="all">Hepsini seç</button><button type="button" id="none">Hiçbirini seçme</button></div>
-    <p class="note" id="catN"></p>
-    <span class="lbl">Sesli oyun</span>
-    <div class="opts">
-      <label class="sw"><input type="checkbox" id="optRead"> Soruları sesli oku</label>
-      <div class="vrow"><select id="optVoice" aria-label="Okuyan ses"></select><select id="optRate" aria-label="Okuma hızı"><option value="1">Normal hız</option><option value="1.3">Hızlı</option><option value="1.5">Çok hızlı</option></select><button type="button" class="ghost" id="try">Dinle</button></div>
-      <label class="sw" id="micOpt"><input type="checkbox" id="optMic"> Cevapları sesle ver</label>
-      <p class="note" id="micNote"></p>
-    </div>
-    <label for="dur">Süre</label>
-    <select id="dur"><option value="120">2 dakika</option><option value="180" selected>3 dakika</option><option value="240">4 dakika</option><option value="300">5 dakika</option></select>
-    <div class="row"><button class="alt" id="start">Oyunu başlat</button></div>
-    <p class="note" id="best"></p>
-    <details><summary>Kendi sorularını ekle</summary>
-      <p class="note">Her satıra bir soru yaz: <code>harf | soru | cevap</code>. Birden fazla doğru cevabı <code>/</code> ile ayırabilirsin. “Senin soruların” kategorisi seçiliyken o harf için önce senin sorun sorulur.</p>
-      <textarea id="custom" placeholder="A | Türkiye'nin başkenti | Ankara&#10;B | Düşünme organımız | Beyin"></textarea>
-      <p class="note" id="cmsg"></p>
-    </details>
-  </section>
-
-  <section class="panel hide" id="play">
-    <div class="top"><div class="hint"><span class="big" id="L">A</span><span id="kind">ile başlar</span></div><span class="tag" id="tag"></span></div>
-    <p class="q" id="q"></p>
-    <form id="f" autocomplete="off"><input id="ans" aria-label="Cevabın" placeholder="Cevabını yaz" autocapitalize="characters" spellcheck="false"></form>
-    <div class="row"><button id="send" form="f" type="submit">Cevapla</button><button class="alt" id="pas" type="button">Pas</button><button id="mic" type="button" aria-pressed="false" class="hide"><i></i><span>Mikrofon</span></button></div>
-    <p class="heard" id="heard" aria-live="polite"></p>
-    <div class="row"><button class="ghost" id="again2" type="button">Tekrar oku</button><button class="ghost" id="pause" type="button">Duraklat</button><button class="ghost" id="quit" type="button">Bitir</button></div>
-    <p class="flash" id="flash" aria-live="polite"></p>
-    <p class="keys">Enter: cevapla · Boş Enter ya da “pas” yazmak: pas geç · Esc: duraklat. Türkçe klavyen yoksa Ç, Ş, Ğ yerine C, S, G yazabilirsin. Mikrofon açıkken cevabı söyle; “pas”, “tekrar”, “duraklat” ve “devam” komutlarını da kullanabilirsin.</p>
-  </section>
-
-  <section class="panel hide" id="end">
-    <h2 id="endT">Oyun bitti</h2>
-    <div class="score" id="score"></div>
-    <p id="endS"></p>
-    <div class="res" id="res"></div>
-    <div class="row"><button class="alt" id="again">Yeniden oyna</button><button class="ghost" id="back">Kategoriler ve ayarlar</button></div>
-  </section>
-</main>
-
-<script src="sorular.js"></script>
-<script>
 {
 const LET="ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ".split('');
 const CATS=[["H","Günlük hayat","#4f6b8a"],["G","Genel kültür","#8a5a9e"],["C","Coğrafya","#1f8a8a"],["T","Tarih","#b5651d"],["B","Bilim","#2f6fd0"],["S","Spor","#d0402f"],["E","Sanat ve edebiyat","#c03a7a"],["Y","Yemek","#c07c00"],["D","Doğa ve hayvanlar","#3c8f3c"],["K","Senin soruların","#5b1640"]];
@@ -172,8 +17,8 @@ const BANK=(window.SORULAR||'').split('\n').map(l=>l.split('|').map(s=>s.trim())
 let custom=[];
 
 // --- ses efektleri: Web Audio ile üretilir, dosya gerekmez
-let ac=null,soundOn=store.get('pp-sound',true);
-function audio(){if(!soundOn)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}return ac}
+// ses açma/kapama ve AudioContext ana menüde (Hub) tutulur
+const audio=()=>Hub.audio();
 function tone(f,start,dur,type='sine',vol=.18,slide){
   const c=audio();if(!c)return;const t=c.currentTime+start,o=c.createOscillator(),g=c.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+dur);
@@ -188,9 +33,6 @@ const SFX={
   tick(){tone(1200,0,.05,'square',.06)},
   end(win){(win?[523,659,784,1047,1319]:[392,349,330,262]).forEach((f,i)=>tone(f,i*.13,.3,'triangle',.16))}
 };
-function setSound(on){soundOn=on;store.set('pp-sound',on);$('snd').setAttribute('aria-pressed',on);$('snd').textContent='Ses: '+(on?'açık':'kapalı')}
-$('snd').addEventListener('click',()=>{setSound(!soundOn);if(soundOn)SFX.ok()});
-setSound(soundOn);
 
 // --- kategoriler
 let sel=new Set(store.get('pp-cats',CATS.slice(0,9).map(c=>c[0])));
@@ -426,6 +268,7 @@ function finish(why){
   const b=store.get('pp-best',null);
   if(!b||c.ok>b.ok||(c.ok===b.ok&&c.bad<b.bad))store.set('pp-best',{ok:c.ok,bad:c.bad});
   SFX.end(c.ok>=LET.length/2);
+  Hub.played('passaparola',`${c.ok} doğru`);
   showBest();st=null;show('end');$('again').focus();
 }
 function showBest(){const b=store.get('pp-best',null);$('best').textContent=b?`En iyi skorun: ${b.ok} doğru, ${b.bad} yanlış.`:''}
@@ -451,7 +294,22 @@ $('custom').value=store.get('pp-custom','');
 hadCustom=$('custom').value.trim()!=='';
 readCustom();showBest();
 $('time').textContent=$('dur').value;
+
+// --- ana menüyle bağlantı
+const PRESET={cocuk:{cats:['H','D','Y','G'],dur:'300'},yetiskin:{cats:['H','G','C','T','B','S','E','Y','D'],dur:'180'}};
+Hub.register('passaparola',{
+  enter(level){
+    if(store.get('pp-lvl','')!==level){
+      const p=PRESET[level];store.set('pp-lvl',level);
+      sel=new Set(p.cats);if(custom.length)sel.add('K');store.set('pp-cats',[...sel]);
+      $('dur').value=p.dur;
+    }
+    drawCats();if(!st)$('time').textContent=$('dur').value;
+    $('lvlNote').textContent=level==='cocuk'?'Çocuk seviyesi: günlük hayat, doğa, yemek ve genel kültür soruları, 5 dakika süre. İstersen değiştirebilirsin.':'';
+  },
+  leave(){
+    clearInterval(timer);hush();micStop();$('mic').classList.add('hide');
+    st=null;show('setup');tiles.forEach(t=>t.className='t');$('time').textContent=$('dur').value;
+  }
+});
 }
-</script>
-</body>
-</html>
