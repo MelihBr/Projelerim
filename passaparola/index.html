@@ -86,7 +86,7 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 .opts{display:grid;gap:8px;margin-top:4px}
 .sw{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
 .sw input{width:22px;height:22px;accent-color:var(--stage);flex:none}
-.sw select{width:auto;padding:6px 10px;margin-left:auto}
+.vrow{display:flex;flex-wrap:wrap;gap:8px}.vrow select{flex:1 1 180px;width:auto;padding:10px 12px}.vrow button{flex:0 0 auto;min-height:46px}
 #mic{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px}
 #mic i{width:12px;height:12px;border-radius:50%;background:#ffffff80}
 #mic[aria-pressed=true]{background:var(--bad)}
@@ -115,8 +115,8 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
     <p class="note" id="catN"></p>
     <span class="lbl">Sesli oyun</span>
     <div class="opts">
-      <label class="sw"><input type="checkbox" id="optRead"> Soruları sesli oku
-        <select id="optRate" aria-label="Okuma hızı"><option value="1">Normal</option><option value="1.3">Hızlı</option><option value="1.5">Çok hızlı</option></select></label>
+      <label class="sw"><input type="checkbox" id="optRead"> Soruları sesli oku</label>
+      <div class="vrow"><select id="optVoice" aria-label="Okuyan ses"></select><select id="optRate" aria-label="Okuma hızı"><option value="1">Normal hız</option><option value="1.3">Hızlı</option><option value="1.5">Çok hızlı</option></select><button type="button" class="ghost" id="try">Dinle</button></div>
       <label class="sw" id="micOpt"><input type="checkbox" id="optMic"> Cevapları sesle ver</label>
       <p class="note" id="micNote"></p>
     </div>
@@ -240,43 +240,74 @@ function remember(ids){
 
 let st=null,timer=null;
 // --- sesli okuma ve sesle cevap
+// Claude sanat eserinin içinde mikrofon yalnızca "dictation" yeteneğiyle açılır; tarayıcının kendi
+// konuşma tanıması orada engellidir. Doğal (Claude) ses konuşurken mikrofon dinleyemez, bu yüzden
+// doğal seste "bas-konuş" kullanılır: Boşluk tuşu ya da Konuş düğmesi, cevaptan sonra mikrofon kapanır.
 const NAMES={A:'a',B:'be',C:'ce',Ç:'çe',D:'de',E:'e',F:'fe',G:'ge',Ğ:'yumuşak ge',H:'he',I:'ı',İ:'i',J:'je',K:'ke',L:'le',M:'me',N:'ne',O:'o',Ö:'ö',P:'pe',R:'re',S:'se',Ş:'şe',T:'te',U:'u',Ü:'ü',V:'ve',Y:'ye',Z:'ze'};
-let tts=null,dic=null,speaking=false,lastSpoke=0,wantMic=false,rec=null,micOn=false;
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const CVOICES=[['buttery','Yumuşak'],['airy','Hafif'],['glassy','Berrak'],['rounded','Tok']];
+let tts=null,dic=null,ready=false,speaking=false,lastSpoke=0,wantMic=false,rec=null,micOn=false,taken=false;
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})()||!!window.claude;
+const SR=inFrame?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
 const synth=window.speechSynthesis;
-function trVoice(){try{return synth&&synth.getVoices().find(v=>/^tr/i.test(v.lang))||null}catch(e){return null}}
-if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',()=>{});
+function devVoices(){
+  try{const q=v=>/natural|neural|online|premium|enhanced|google/i.test(v.name)?0:1;
+    return (synth?synth.getVoices():[]).filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>q(a)-q(b))}catch(e){return []}
+}
+function fillVoices(){
+  const keep=store.get('pp-voice',''),opts=[];
+  if(tts)CVOICES.forEach(([k,n])=>opts.push([`c:${k}`,`Doğal ses: ${n}`]));
+  devVoices().forEach(v=>opts.push([`d:${v.voiceURI}`,`Cihaz sesi: ${v.name}`]));
+  if(!opts.length)opts.push(['d:','Cihaz sesi']);
+  $('optVoice').innerHTML=opts.map(([v,n])=>`<option value="${esc(v)}">${esc(n)}</option>`).join('');
+  $('optVoice').value=opts.some(o=>o[0]===keep)?keep:opts[0][0];
+}
+if(synth&&synth.addEventListener)synth.addEventListener('voiceschanged',fillVoices);
 $('optRead').checked=store.get('pp-read',true);
 $('optRate').value=String(store.get('pp-rate',1.3));
 $('optMic').checked=store.get('pp-mic',false);
-$('optRead').addEventListener('change',()=>{store.set('pp-read',$('optRead').checked);if(!$('optRead').checked)hush()});
+$('optRead').addEventListener('change',()=>{store.set('pp-read',$('optRead').checked);if(!$('optRead').checked)hush();micUI()});
 $('optRate').addEventListener('change',()=>store.set('pp-rate',+$('optRate').value));
-$('optMic').addEventListener('change',()=>{store.set('pp-mic',$('optMic').checked);if(!$('optMic').checked)micStop()});
+$('optVoice').addEventListener('change',()=>{store.set('pp-voice',$('optVoice').value);micUI()});
+$('optMic').addEventListener('change',()=>{store.set('pp-mic',$('optMic').checked);if(!$('optMic').checked)micStop();micUI()});
+$('try').addEventListener('click',()=>say('Merhaba! Be ile başlar. Yufka katları arasında cevizle yapılan şerbetli tatlı.',true));
+
+const natural=()=>$('optRead').checked&&$('optVoice').value.startsWith('c:')&&!!tts;
+const ptt=()=>natural()&&!!dic; // bas-konuş
 function micAvailable(){return !!(dic||SR)}
 function micUI(){
   const ok=micAvailable();
   $('optMic').disabled=!ok;$('micOpt').style.opacity=ok?'':'.5';
-  $('micNote').textContent=ok?'Mikrofon açıkken cevabını söyle; “pas” deyince pas geçer, “tekrar” deyince soru yeniden okunur.'
-    :'Sesle cevap bu tarayıcıda kullanılamıyor. Chrome ya da Edge ile açınca çalışır; yazarak oynamaya devam edebilirsin.';
-  $('mic').classList.toggle('hide',!ok||!st);
+  $('micNote').textContent=!ok&&inFrame&&!ready?'Mikrofon hazırlanıyor…'
+    :!ok?'Sesle cevap bu görünümde kullanılamıyor. Claude içinde Chrome ya da Edge sekmesinde veya Claude masaüstü uygulamasının ana penceresinde çalışır; yazarak oynamaya devam edebilirsin.'
+    :ptt()?'Doğal ses okurken mikrofon dinleyemez: cevap vermek için Boşluk tuşuna bas ya da Konuş düğmesine tıkla, sonra söyle. “Pas” ve “tekrar” da diyebilirsin.'
+    :'Mikrofon oyun boyunca açık kalır; cevabını söyle, “pas” deyince pas geçer, “tekrar” deyince soru yeniden okunur.';
+  $('mic').classList.toggle('hide',!ok||!st||!$('optMic').checked);
+  micState(micOn);
 }
-function hush(){try{synth&&synth.cancel()}catch(e){}try{tts&&tts.stop()}catch(e){}speaking=false}
-function say(text){
-  hush();if(!$('optRead').checked)return;
-  const rate=+$('optRate').value,v=trVoice();
+function hush(){try{synth&&synth.cancel()}catch(e){}try{tts&&speaking&&tts.stop()}catch(e){}speaking=false}
+function sayDevice(text,done){
+  try{const uri=$('optVoice').value.slice(2),vs=devVoices(),v=vs.find(x=>x.voiceURI===uri)||vs[0];
+    const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';if(v)u.voice=v;u.rate=+$('optRate').value;u.onend=u.onerror=done;speaking=true;synth.speak(u)}catch(e){done()}
+}
+function say(text,force){
+  hush();if(!$('optRead').checked&&!force)return;
   const done=()=>{speaking=false;lastSpoke=Date.now()};
-  if(synth&&(v||!tts||micOn)){
-    try{const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';if(v)u.voice=v;u.rate=rate;u.onend=u.onerror=done;speaking=true;synth.speak(u)}catch(e){done()}
-  }else if(tts){speaking=true;tts.speak(text,{rate:Math.min(rate,1.5),language:'tr'}).catch(()=>{}).finally(done)}
+  if(natural()&&!micOn){
+    speaking=true;
+    tts.speak(text,{voice:$('optVoice').value.slice(2),rate:Math.min(+$('optRate').value,1.5),language:'tr'})
+      .then(done,e=>{const c=e&&e.code;if(c==='not_granted'){tts=null;fillVoices();micUI()}if(c!=='viewer_stopped'&&synth)sayDevice(text,done);else done()});
+  }else if(synth)sayDevice(text,done);
 }
 function readQ(){
   if(!st)return;const x=st.qs[st.i],n=NAMES[x.L]||x.L;
   say((x.a[0].startsWith(x.L)?`${n} ile başlar. `:`İçinde ${n} var. `)+x.q.replace(/\.\.\./g,', ,'));
 }
-function micState(on){micOn=on;$('mic').setAttribute('aria-pressed',on);$('mic').querySelector('span').textContent=on?'Dinliyorum':'Mikrofon'}
-function heard(text){
+function micState(on){micOn=on;$('mic').setAttribute('aria-pressed',on);$('mic').querySelector('span').textContent=on?'Dinliyorum':ptt()?'Konuş':'Mikrofon'}
+async function heard(text){
   if(!st||!text)return;
-  if(speaking||Date.now()-lastSpoke<700)return;
+  if(ptt()){if(taken)return;taken=true;try{await dic.stop()}catch(e){}}
+  else if(speaking||Date.now()-lastSpoke<700)return;
+  if(!st)return;
   const v=norm(text);$('heard').textContent='Duyulan: '+up(text);
   if(/^(DEVAM|DEVAMET)$/.test(v)){if(st.paused)pause();return}
   if(st.paused)return;
@@ -285,35 +316,48 @@ function heard(text){
   if(/^(DURAKLAT|DUR|BEKLE)$/.test(v)){pause();return}
   answer(text);
 }
-function partial(text){if(st&&!st.paused&&!speaking&&Date.now()-lastSpoke>=700)$('ans').value=up(text)}
-function micStart(){ // tıklamanın içinden, beklemeden çağrılır
-  wantMic=true;
-  if(dic){dic.start().catch(e=>{if(e&&e.code==='not_granted'){$('optMic').checked=false;store.set('pp-mic',false);flash('Mikrofon izni verilmedi; yazarak devam edebilirsin.','bad')}micState(false)});return}
-  if(!SR)return;
+function partial(text){if(st&&!st.paused&&(ptt()||!speaking&&Date.now()-lastSpoke>=700))$('ans').value=up(text)}
+function micFail(c){
+  micState(false);wantMic=false;
+  if(c==='not_granted'){$('optMic').checked=false;store.set('pp-mic',false);micUI();flash('Mikrofon izni kapalı. Tarayıcının adres çubuğundaki kilit simgesinden claude.ai için mikrofona izin verip sayfayı yenile.','bad')}
+  else if(c!=='dismissed')flash(`Mikrofon açılamadı (${c||'bilinmeyen hata'}). Yazarak devam edebilirsin.`,'bad');
+}
+function micStart(){ // tıklama ya da tuş olayının içinden, hiçbir şey beklemeden çağrılır
+  wantMic=true;taken=false;
+  if(dic){
+    if(speaking)hush();
+    dic.start().catch(e=>micFail(e&&(e.code||e.message)));
+    return;
+  }
+  if(!SR){flash(inFrame&&!ready?'Mikrofon hazırlanıyor, birkaç saniye sonra tekrar dene.':'Bu görünümde mikrofon kullanılamıyor.','bad');return}
   try{
     rec=new SR();rec.lang='tr-TR';rec.continuous=true;rec.interimResults=true;
     rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];r.isFinal?heard(r[0].transcript):partial(r[0].transcript)}};
     rec.onstart=()=>micState(true);
-    rec.onerror=e=>{if(e.error==='not-allowed'){wantMic=false;flash('Mikrofon izni verilmedi; yazarak devam edebilirsin.','bad')}};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')micFail('not_granted')};
     rec.onend=()=>{micState(false);if(wantMic&&st)try{rec.start()}catch(e){}};
     rec.start();
-  }catch(e){micState(false)}
+  }catch(e){micFail(e.message)}
 }
 function micStop(){wantMic=false;try{dic&&micOn&&dic.stop()}catch(e){}try{rec&&rec.stop()}catch(e){}micState(false)}
-$('mic').addEventListener('click',()=>{micOn||wantMic&&!dic?micStop():micStart();$('ans').focus()});
-$('again2').addEventListener('click',()=>{readQ();$('ans').focus()});
+$('mic').addEventListener('click',()=>{micOn?micStop():micStart();$('ans').focus()});
+$('again2').addEventListener('click',()=>{if(micOn&&ptt())micStop();readQ();$('ans').focus()});
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&st&&!st.paused&&$('optMic').checked&&micAvailable()&&!micOn&&!$('ans').value.trim()){e.preventDefault();micStart()}
+});
 (async()=>{
-  if(!window.claude||!claude.use)return micUI();
-  try{tts=await claude.use('tts')}catch(e){}
-  try{dic=await claude.use('dictation')}catch(e){}
-  if(dic){
-    dic.onPartial(({text})=>partial(text));
-    dic.onFinal(({text})=>heard(text));
-    dic.onState(({state})=>micState(state==='listening'));
+  if(window.claude&&claude.use){
+    const [t,d]=await Promise.all([claude.use('tts').catch(()=>null),claude.use('dictation').catch(()=>null)]);
+    tts=t;dic=d;
+    if(dic){
+      dic.onPartial(({text})=>partial(text));
+      dic.onFinal(({text})=>heard(text));
+      dic.onState(({state,reason})=>{micState(state==='listening');if(state!=='listening'&&reason&&!/stopped|completed|hidden/.test(reason)&&wantMic&&st)flash(`Mikrofon kapandı (${reason}).`,'bad')});
+    }
   }
-  micUI();
+  ready=true;fillVoices();micUI();
 })();
-micUI();
+fillVoices();micUI();
 
 // --- oyun
 const wheel=$('wheel');
@@ -391,7 +435,7 @@ function pause(){
   if(st.paused)hush();else{$('ans').focus();readQ()}
 }
 
-const go=()=>{if($('optMic').checked&&micAvailable()&&!micOn)micStart();start()};
+const go=()=>{if($('optMic').checked&&micAvailable()&&!micOn&&!ptt())micStart();start()};
 $('start').addEventListener('click',go);
 $('again').addEventListener('click',go);
 $('back').addEventListener('click',()=>{show('setup');tiles.forEach(t=>t.className='t');$('time').textContent=$('dur').value;$('start').focus()});
