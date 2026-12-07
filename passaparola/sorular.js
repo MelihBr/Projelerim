@@ -565,3 +565,97 @@ D|Z|En uzun boylu hayvan|ZÜRAFA
 D|Z|Siyah-beyaz çizgili Afrika atı|ZEBRA
 G|Z|Kapıda çalınan ya da teneffüsü haber veren ses aracı|ZİL
 `;
+
+// --- Ünlü kişiler (cevap: ad soyad; harf adın baş harfidir)
+window.SORULAR += `
+S|A|1998'den 2018'e kadar Fenerbahçe'nin başkanlığını yapan isim|AZİZ YILDIRIM
+S|A|Real Madrid'e transfer olan, 2005 doğumlu milli futbolcu|ARDA GÜLER
+S|B|Tokyo 2020 Olimpiyatları'nda boksta altın madalya kazanan Türk kadın boksör|BUSENAZ SÜRMENELİ
+S|C|"CR7" lakaplı Portekizli futbolcu|CRİSTİANO RONALDO/CRİSTİANO
+S|F|"İmparator" lakaplı, Galatasaray'a 2000'de UEFA Kupası kazandıran teknik direktör|FATİH TERİM
+S|H|2002 Dünya Kupası'nda Güney Kore'ye 11. saniyede gol atan Türk futbolcu|HAKAN ŞÜKÜR
+S|H|Üç olimpiyatta üst üste altın madalya kazanan, "Küçük Dev" lakaplı halterci|HALİL MUTLU
+S|H|NBA'de "En Çok Gelişen Oyuncu" ödülünü alan Türk basketbolcu ... Türkoğlu|HİDAYET TÜRKOĞLU/HEDO TÜRKOĞLU/HİDAYET/HEDO
+S|K|Supersport Dünya Şampiyonası'nı beş kez kazanan Türk motosiklet yarışçısı|KENAN SOFUOĞLU
+S|L|Fenerbahçe'nin "Ordinaryüs" lakaplı efsane futbolcusu|LEFTER/LEFTER KÜÇÜKANDONYADİS
+S|M|Galatasaray'ın "Taçsız Kral" lakaplı efsane golcüsü|METİN OKTAY
+S|M|Tokyo 2020 Olimpiyatları'nda okçulukta altın madalya kazanan Türk sporcu|METE GAZOZ
+S|M|Rekor sayıda Altın Top kazanan Arjantinli futbolcu Lionel ...|MESSİ
+S|M|1986 Dünya Kupası'nda "Tanrı'nın eli" golünü atan Arjantinli futbolcu Diego ...|MARADONA
+S|M|Chicago Bulls'la altı NBA şampiyonluğu kazanan "Air" lakaplı basketbolcu|MİCHAEL JORDAN
+S|N|Fransa Açık'ı rekor sayıda kazanan İspanyol tenisçi Rafael ...|NADAL
+S|R|2002 Dünya Kupası'nda Türkiye'nin kalesini koruyan uzun saçlı kaleci|RÜŞTÜ REÇBER
+S|R|Greko-romen güreşte çok kez dünya şampiyonu olan Türk güreşçi ... Kayaalp|RIZA/RIZA KAYAALP
+S|S|1984'ten 2000'e kadar Beşiktaş'ı yöneten efsane başkan|SÜLEYMAN SEBA
+S|Ş|Türkiye'yi 2002 Dünya Kupası'nda üçüncülüğe taşıyan teknik direktör|ŞENOL GÜNEŞ
+S|U|100 ve 200 metrede dünya rekorlarını elinde tutan Jamaikalı atlet|USAİN BOLT
+T|A|1950'de iktidara gelen Demokrat Parti'nin başbakanı|ADNAN MENDERES
+T|B|Preveze Deniz Savaşı'nı kazanan Osmanlı kaptan-ı deryası ... Hayreddin Paşa|BARBAROS/BARBAROS HAYREDDİN
+T|B|Orhun Yazıtları'ndan birinin adına dikildiği Göktürk hükümdarı|BİLGE KAĞAN
+T|B|1974 Kıbrıs Barış Harekâtı sırasında başbakan olan, şiirleriyle de bilinen siyasetçi|BÜLENT ECEVİT
+T|C|Türkiye'nin üçüncü cumhurbaşkanı|CELAL BAYAR
+T|F|Kurtuluş Savaşı'nda Genelkurmay Başkanı olan mareşal|FEVZİ ÇAKMAK
+T|H|Galata Kulesi'nden kanatlarla Üsküdar'a uçtuğu anlatılan ... Ahmed Çelebi|HEZARFEN/HEZARFEN AHMED ÇELEBİ
+T|H|Sultanahmet mitinginde halka seslenen, "Ateşten Gömlek"in yazarı|HALİDE EDİB/HALİDE EDİP/HALİDE EDİB ADIVAR/HALİDE EDİP ADIVAR
+T|K|Doğu Cephesi Komutanı olarak Kars'ı geri alan paşa|KAZIM KARABEKİR
+T|K|Eski Mısır'ın son kraliçesi|KLEOPATRA
+T|L|Atatürk'ün eşi ... Hanım|LATİFE
+T|M|İstiklal Marşı'nın şairi|MEHMET AKİF ERSOY/MEHMET AKİF
+T|O|Bursa'yı fethederek başkent yapan Osmanlı padişahı|ORHAN GAZİ/ORHAN
+T|S|Dünyanın ilk kadın savaş pilotu kabul edilen, Atatürk'ün manevi kızı|SABİHA GÖKÇEN
+T|S|Roma'da "Geldim, gördüm, yendim" sözüyle bilinen komutan Jül ...|SEZAR
+T|T|Türkiye'nin sekizinci cumhurbaşkanı, ANAP'ın kurucusu|TURGUT ÖZAL
+B|A|2015 Nobel Kimya Ödülü'nü kazanan Türk bilim insanı|AZİZ SANCAR
+B|A|Uluğ Bey'in öğrencisi olan, İstanbul'a gelip ders veren ünlü gökbilimci|ALİ KUŞÇU
+B|A|Suya giren cismin kaldırma kuvvetini bulup "Eureka!" diye bağırdığı anlatılan bilgin|ARŞİMET/ARŞİMED
+B|B|Microsoft'un kurucularından|BİLL GATES
+B|C|10 TL banknotunun arkasında yer alan Türk matematikçi|CAHİT ARF
+B|C|"Türlerin Kökeni" kitabının yazarı İngiliz doğa bilimci|CHARLES DARWİN/DARVİN
+B|C|Vücut hareketlerinden enerji üreten giyilebilir cihazlarıyla tanınan Türk bilim insanı|CANAN DAĞDEVİREN
+B|E|Tesla ve SpaceX'in kurucusu iş insanı|ELON MUSK
+B|G|Mikronöroşirürjinin babası sayılan Türk beyin cerrahı|GAZİ YAŞARGİL
+B|H|Cebirin kurucusu sayılan, "algoritma" sözcüğüne adını veren bilgin|HAREZMİ/EL HAREZMİ
+B|İ|"Tıbbın Kanunu" kitabını yazan ortaçağ hekimi|İBN-İ SİNA/İBNİ SİNA/İBN SİNA
+B|L|Kuduz aşısını geliştiren Fransız bilim insanı|LOUİS PASTEUR/LUİ PASTÖR
+B|M|İki farklı dalda Nobel kazanan ilk bilim insanı|MARİE CURİE/MARİ KÜRİ
+B|M|Facebook'un kurucusu|MARK ZUCKERBERG
+B|N|Alternatif akımın öncüsü, Sırp asıllı mucit|NİKOLA TESLA
+B|P|Dik üçgenle ilgili teoremiyle bilinen Antik Yunan matematikçisi|PİSAGOR
+B|S|Kara delikler üzerine çalışan, tekerlekli sandalyesiyle tanınan İngiliz fizikçi|STEPHEN HAWKİNG
+B|S|Apple'ın kurucularından, iPhone'u tanıtan isim|STEVE JOBS
+B|T|Ampulü geliştirmesiyle bilinen Amerikalı mucit|THOMAS EDİSON
+B|U|COVID-19 aşısını geliştiren BioNTech'in kurucularından Türk kökenli bilim insanı|UĞUR ŞAHİN
+B|Ö|BioNTech'in kurucu ortağı, Uğur Şahin'in eşi olan bilim insanı|ÖZLEM TÜRECİ
+E|A|"Hababam Sınıfı" filmlerinde Hafize Ana'yı oynayan oyuncu|ADİLE NAŞİT
+E|A|"Uzun İnce Bir Yoldayım" türküsünün ozanı|AŞIK VEYSEL
+E|A|"Zübük" romanının yazarı ünlü mizahçı|AZİZ NESİN
+E|B|"Domates, Biber, Patlıcan" şarkısının sanatçısı, "Adam Olacak Çocuk"un sunucusu|BARIŞ MANÇO
+E|C|"G.O.R.A." filminin yaratıcısı ve başrol oyuncusu komedyen|CEM YILMAZ
+E|C|"Otuz Beş Yaş" şiirinin şairi|CAHİT SITKI TARANCI/CAHİT SITKI
+E|D|"Suç ve Ceza"nın yazarı Rus romancı|DOSTOYEVSKİ
+E|E|"Seyahatname"nin yazarı Osmanlı gezgini|EVLİYA ÇELEBİ
+E|F|Dünyaca ünlü Türk piyanist ve besteci|FAZIL SAY
+E|H|"Şahsiyet" dizisiyle Uluslararası Emmy kazanan Türk oyuncu|HALUK BİLGİNER
+E|İ|"İmparator" lakaplı Urfalı türkücü|İBRAHİM TATLISES
+E|K|"Hababam Sınıfı"nda İnek Şaban'ı canlandıran oyuncu|KEMAL SUNAL
+E|M|Sistina Şapeli'nin tavan resimlerini yapan İtalyan sanatçı|MİCHELANGELO/MİKELANJ
+E|M|"Müslüm Baba" diye anılan arabesk sanatçısı|MÜSLÜM GÜRSES
+E|N|"Kış Uykusu" filmiyle Cannes'da Altın Palmiye kazanan yönetmen|NURİ BİLGE CEYLAN
+E|N|"Çile" kitabının şairi|NECİP FAZIL KISAKÜREK/NECİP FAZIL
+E|O|"Batsın Bu Dünya" şarkısıyla bilinen arabesk ustası|ORHAN GENCEBAY
+E|O|"İstanbul'u Dinliyorum" şiirinin şairi ... Kanık|ORHAN VELİ
+E|O|"Tutunamayanlar"ın yazarı|OĞUZ ATAY
+E|R|"Hababam Sınıfı" kitabının yazarı|RIFAT ILGAZ
+E|S|"Minik Serçe" lakaplı şarkıcı ve söz yazarı|SEZEN AKSU
+E|S|"Kürk Mantolu Madonna"nın yazarı|SABAHATTİN ALİ
+E|S|"Hamlet" ve "Romeo ve Juliet"in yazarı William ...|SHAKESPEARE/ŞEKSPİR
+E|Ş|"Eşkıya" filminde Baran'ı canlandıran usta oyuncu|ŞENER ŞEN
+E|T|"Şımarık" şarkısıyla dünyaca tanınan pop yıldızı|TARKAN
+E|T|"Sultan" lakaplı Yeşilçam oyuncusu|TÜRKAN ŞORAY
+E|Y|"Yol" filmiyle 1982'de Cannes'da Altın Palmiye kazanan yönetmen|YILMAZ GÜNEY
+E|Z|"Sanat Güneşi" lakaplı ses sanatçısı|ZEKİ MÜREN
+C|M|Dünyanın çevresini dolaşan ilk sefere öncülük eden Portekizli denizci|MACELLAN
+C|M|Çin'e gidip anılarını yazdıran Venedikli gezgin|MARCO POLO
+D|J|Kırmızı bereli ünlü Fransız deniz kaşifi ve belgeselci|JACQUES COUSTEAU/JAK KUSTO
+Y|N|Tuzu dirseğinden serpmesiyle ünlenen Türk kasap ve şef ... Gökçe|NUSRET
+`;
