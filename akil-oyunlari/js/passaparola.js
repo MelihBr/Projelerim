@@ -1,6 +1,6 @@
 {
 const LET="ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ".split('');
-const CATS=[["H","Günlük hayat","#4f6b8a"],["G","Genel kültür","#8a5a9e"],["C","Coğrafya","#1f8a8a"],["T","Tarih","#b5651d"],["B","Bilim","#2f6fd0"],["S","Spor","#d0402f"],["E","Sanat ve edebiyat","#c03a7a"],["Y","Yemek","#c07c00"],["D","Doğa ve hayvanlar","#3c8f3c"],["K","Senin soruların","#5b1640"]];
+const CATS=[["H","Günlük hayat","#4f6b8a"],["G","Genel kültür","#8a5a9e"],["C","Coğrafya","#1f8a8a"],["T","Tarih","#b5651d"],["B","Bilim","#2f6fd0"],["S","Spor","#d0402f"],["E","Sanat ve edebiyat","#c03a7a"],["Y","Yemek","#c07c00"],["D","Doğa ve hayvanlar","#3c8f3c"],["M","Müzik","#0f8b8d"],["V","Vücut ve sağlık","#d6336c"],["A","Atasözü ve deyimler","#7048e8"],["P","Meslekler","#9c5b2e"],["N","Teknoloji ve icatlar","#364fc7"],["L","Kelime bilgisi","#2b8a3e"],["K","Senin soruların","#5b1640"]];
 const CAT=Object.fromEntries(CATS.map(c=>[c[0],{n:c[1],c:c[2]}]));
 const $=id=>document.getElementById(id);
 const up=s=>s.trim().toLocaleUpperCase('tr').replace(/\s+/g,' ');
@@ -35,16 +35,16 @@ const SFX={
 };
 
 // --- kategoriler
-let sel=new Set(store.get('pp-cats',CATS.slice(0,9).map(c=>c[0])));
+let sel=new Set(store.get('pp-cats',CATS.filter(c=>c[0]!=='K').map(c=>c[0])));
+if(!store.get('pp-cats-v2',false)){'MVAPNL'.split('').forEach(k=>sel.add(k));store.set('pp-cats-v2',true);store.set('pp-cats',[...sel])}
 if(!store.get('pp-cats-h',false)){sel.add('H');store.set('pp-cats-h',true);store.set('pp-cats',[...sel])}
 function drawCats(){
   $('cats').innerHTML=CATS.filter(c=>c[0]!=='K'||custom.length).map(([k,n,c])=>{
-    const cnt=k==='K'?custom.length:BANK.filter(x=>x.k===k).length;
-    return `<button type="button" class="chip" data-k="${k}" style="--c:${c}" aria-pressed="${sel.has(k)}"><i></i>${n}<small>${cnt}</small></button>`}).join('');
+    return `<button type="button" class="chip" data-k="${k}" style="--c:${c}" aria-pressed="${sel.has(k)}"><i></i>${n}</button>`}).join('');
   const pool=BANK.filter(x=>sel.has(x.k));
   const missing=LET.filter(L=>!pool.some(x=>x.L===L)&&!(sel.has('K')&&custom.some(x=>x.L===L)));
   $('catN').textContent=!sel.size?'Kategori seçmezsen bütün sorular karışık gelir.'
-    :`Seçili kategorilerde ${pool.length+(sel.has('K')?custom.length:0)} soru var.`+(missing.length?` ${missing.join(', ')} harfleri için bu kategorilerde soru olmadığından diğer kategorilerden sorulacak.`:'');
+    :missing.length?`${missing.join(', ')} harfleri için seçtiğin kategorilerde soru olmadığından diğer kategorilerden sorulacak.`:'';
 }
 const saveCats=()=>{store.set('pp-cats',[...sel]);drawCats()};
 $('cats').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);saveCats()});
@@ -94,7 +94,8 @@ const SR=inFrame?null:(window.SpeechRecognition||window.webkitSpeechRecognition)
 const synth=window.speechSynthesis,NV=window.NativeVoice||null;
 function devVoices(){
   try{const q=v=>/natural|neural|online|premium|enhanced|google/i.test(v.name)?0:1;
-    return (synth?synth.getVoices():[]).filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>q(a)-q(b))}catch(e){return []}
+    const seen=new Set();
+    return (synth?synth.getVoices():[]).filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>q(a)-q(b)).filter(v=>!seen.has(v.name)&&seen.add(v.name))}catch(e){return []}
 }
 function fillVoices(){
   const keep=store.get('pp-voice',''),opts=[];

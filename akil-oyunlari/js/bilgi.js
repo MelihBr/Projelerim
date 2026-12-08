@@ -1,4 +1,4 @@
-// Bil Bakalım: dört şıklı bilgi yarışması; Passaparola soru bankasından 10 soru
+// Bil Bakalım: dört şıklı bilgi yarışması; kendi soru bankasından (bilgi-sorular.js) 10 soru
 {
 const $=id=>document.getElementById(id);
 const {SFX,best,shuffle,esc}=Hub;
@@ -11,29 +11,29 @@ root.innerHTML=`<div id="bb-intro"></div>
   <div id="bb-opts"></div>
   <div class="row"><button type="button" class="ghost" id="bb-joker">Yarı yarıya joker</button></div>
 </div>`;
-const CAT={H:'Günlük hayat',G:'Genel kültür',C:'Coğrafya',T:'Tarih',B:'Bilim',S:'Spor',E:'Sanat ve edebiyat',Y:'Yemek',D:'Doğa ve hayvanlar'};
-const nice=s=>s.toLocaleLowerCase('tr').split(' ').map(w=>w?w[0].toLocaleUpperCase('tr')+w.slice(1):w).join(' ');
-const ALL=window.SORULAR.split('\n').map(l=>l.split('|')).filter(p=>p.length===4&&CAT[p[0]]).map(([c,,q,a])=>({c,q:q.trim(),a:nice(a.split('/')[0].trim())}));
+const CAT={H:'Günlük hayat',G:'Genel kültür',C:'Coğrafya',T:'Tarih',B:'Bilim',S:'Spor',E:'Sanat ve edebiyat',Y:'Yemek',D:'Doğa ve hayvanlar',M:'Müzik',V:'Vücut ve sağlık',A:'Atasözü ve deyimler',N:'Teknoloji ve icatlar'};
+// her sorunun yanlış şıkları elle, doğru cevapla aynı türden yazıldı (js/bilgi-sorular.js)
+const ALL=(window.BILGI||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p.length===7&&CAT[p[0]])
+  .map(([c,l,q,a,...w])=>({c,l,q,a,w,id:q}));
 let lvl='yetiskin',B=null,timer=null;
 function intro(){
-  Hub.intro($('bb-intro'),{id:'bilgi',title:'Bil Bakalım',text:`10 soru, her birinde dört şık. Ne kadar hızlı bilirsen o kadar çok puan! Bir kez yarı yarıya jokerin var. ${lvl==='cocuk'?'Sorular günlük hayat, doğa, yemek ve genel kültürden.':'Sorular bütün kategorilerden.'}`,best:Hub.getBest('bb-'+lvl)!=null?Hub.getBest('bb-'+lvl)+' puan':null,start});
+  Hub.intro($('bb-intro'),{id:'bilgi',title:'Bil Bakalım',text:`10 soru, her birinde dört şık. Ne kadar hızlı bilirsen o kadar çok puan! Bir kez yarı yarıya jokerin var. ${lvl==='cocuk'?'Sorular doğa, bilim, günlük hayat ve masallardan.':'Coğrafyadan tarihe, bilimden edebiyata 13 kategoriden sorular.'}`,best:Hub.getBest('bb-'+lvl)!=null?Hub.getBest('bb-'+lvl)+' puan':null,start});
   $('bb-intro').classList.remove('hide');$('bb-play').classList.add('hide');
 }
 function start(){
-  const cats=lvl==='cocuk'?['H','D','Y','G']:Object.keys(CAT);
-  const pool=shuffle(ALL.filter(x=>cats.includes(x.c)));
-  const qs=[];const seen=new Set();
-  for(const x of pool){if(seen.has(x.a))continue;seen.add(x.a);qs.push(x);if(qs.length===10)break}
+  const pool=ALL.filter(x=>lvl==='cocuk'?x.l!=='y':x.l!=='c');
+  const seen=new Set(Hub.store.get('bb-seen',[]));
+  const fresh=shuffle(pool.filter(x=>!seen.has(x.id))),old=shuffle(pool.filter(x=>seen.has(x.id)));
+  const qs=[],per={};
+  for(const x of [...fresh,...old]){if((per[x.c]||0)>=2&&fresh.length>=10)continue;per[x.c]=(per[x.c]||0)+1;qs.push(x);if(qs.length===10)break}
+  const ids=qs.map(x=>x.id);Hub.store.set('bb-seen',[...seen].filter(id=>!ids.includes(id)).concat(ids).slice(-Math.floor(pool.length*.8)));
   B={qs,i:0,s:0,p:0,joker:true,over:false,lock:false};
   $('bb-intro').classList.add('hide');$('bb-play').classList.remove('hide');
   ask();
 }
 function ask(){
-  const x=B.qs[B.i],same=ALL.filter(y=>y.c===x.c&&y.a!==x.a);
-  // benzer uzunlukta yanlış şıklar
-  const near=shuffle(same.filter(y=>Math.abs(y.a.length-x.a.length)<=4));
-  const wrong=[];for(const y of [...near,...shuffle(same)])if(!wrong.includes(y.a)&&y.a!==x.a){wrong.push(y.a);if(wrong.length===3)break}
-  B.opts=shuffle([x.a,...wrong]);B.ans=B.opts.indexOf(x.a);B.lock=false;
+  const x=B.qs[B.i];
+  B.opts=shuffle([x.a,...x.w]);B.ans=B.opts.indexOf(x.a);B.lock=false;
   $('bb-n').textContent=`${B.i+1}/10`;$('bb-s').textContent=B.s;$('bb-p').textContent=B.p;
   $('bb-cat').textContent=CAT[x.c];$('bb-cat').style.setProperty('--c','var(--game)');
   $('bb-q').textContent=x.q;
