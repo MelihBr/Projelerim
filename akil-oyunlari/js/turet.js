@@ -10,7 +10,7 @@ const cnt=w=>{const c={};for(const ch of w)c[ch]=(c[ch]||0)+1;return c};
 const fits=(w,c)=>{const d={};for(const ch of w){d[ch]=(d[ch]||0)+1;if(d[ch]>(c[ch]||0))return false}return true};
 const subs=b=>{const c=cnt(b);return WORDS.filter(w=>w.length<=b.length&&fits(w,c))};
 // seviye: çocukta 5 harf, yetişkinde 6-7 harf; en az bu kadar kelime çıkan kökler seçilir
-const LV={cocuk:{lens:[5],min:5,max:12},yetiskin:{lens:[6,7],min:8,max:22}};
+const LV={cocuk:{lens:[5],min:5,max:12},yetiskin:{lens:[6,7],min:8,max:16}};
 const pools={};
 function pool(l){
   if(!pools[l]){const L=LV[l];pools[l]=WORDS.filter(w=>L.lens.includes(w.length)).map(b=>[b,subs(b)]).filter(([,s])=>s.length>=L.min).sort((a,b)=>a[0].localeCompare(b[0],'tr'))}
@@ -45,12 +45,19 @@ function draw(){
   $('tr-slots').innerHTML=P.targets.map(w=>{const f=P.found.includes(w),sh=P.shown[w]||0;
     return `<span class="trw${f?' got':''}" aria-label="${f?w:w.length+' harfli kelime'}">${[...w].map((ch,i)=>`<i>${f||i<sh?ch:''}</i>`).join('')}</span>`}).join('');
   const n=P.letters.length,R=38;
-  $('tr-wheel').innerHTML=P.letters.map((ch,i)=>{const a=Math.PI*2*i/n-Math.PI/2;
+  $('tr-wheel').innerHTML='<svg id="tr-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points=""/></svg>'+P.letters.map((ch,i)=>{const a=Math.PI*2*i/n-Math.PI/2;
     return `<button type="button" class="trl${P.pick.includes(i)?' on':''}" data-i="${i}" style="left:${50+R*Math.cos(a)}%;top:${50+R*Math.sin(a)}%">${ch}</button>`}).join('')+`<button type="button" id="tr-mix" class="trmix" aria-label="Harfleri karıştır"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 7h11l-3-3M20 17H9l3 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   cur();
   $('tr-ex').textContent=P.extra.length?`Bonus kelimeler: ${P.extra.join(', ')}`:'';
 }
-function cur(){const w=P.pick.map(i=>P.letters[i]).join('');$('tr-cur').textContent=w||' ';for(const b of $('tr-wheel').querySelectorAll('.trl'))b.classList.toggle('on',P.pick.includes(+b.dataset.i))}
+// harf merkezleri (çemberin yüzdesi olarak)
+const pos=i=>{const a=Math.PI*2*i/P.letters.length-Math.PI/2;return [50+38*Math.cos(a),50+38*Math.sin(a)]};
+function line(fx,fy){
+  const pl=$('tr-wheel').querySelector('#tr-line polyline');if(!pl)return;
+  const pts=P.pick.map(pos);if(fx!=null&&pts.length)pts.push([fx,fy]);
+  pl.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+}
+function cur(){const w=P.pick.map(i=>P.letters[i]).join('');$('tr-cur').textContent=w||' ';for(const b of $('tr-wheel').querySelectorAll('.trl'))b.classList.toggle('on',P.pick.includes(+b.dataset.i));line()}
 function tap(i){if(!P||P.over)return;if(P.pick.includes(i)){if(P.pick[P.pick.length-1]===i)P.pick.pop();else return}else P.pick.push(i);SFX.click();cur()}
 function del(){if(!P||P.over)return;P.pick.pop();cur()}
 function send(){
@@ -87,7 +94,45 @@ function end(all){
     again:()=>{mode='serbest';start()},againLabel:'Yeni harfler'});
   draw();
 }
-$('tr-wheel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='tr-mix'){if(P&&!P.over){P.pick=[];shuffle(P.letters);SFX.flip();draw();saveDaily()}return}tap(+b.dataset.i)});
+// parmağı harfler arasında kaydırarak yazma; tek dokunuş da çalışır
+let sw=null;
+function hit(e){
+  const r=$('tr-wheel').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  let best=-1,bd=13; // harf yarıçapı ~11.5; biraz cömert davran
+  for(let i=0;i<P.letters.length;i++){const [px,py]=pos(i),d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=i}}
+  return {i:best,x,y};
+}
+$('tr-wheel').addEventListener('pointerdown',e=>{
+  if(!P||P.over||e.target.closest('#tr-mix'))return;
+  const h=hit(e);if(h.i<0)return;
+  e.preventDefault();Hub.audio();$('tr-wheel').setPointerCapture(e.pointerId);
+  const last=P.pick[P.pick.length-1]===h.i;
+  sw={id:e.pointerId,moved:false,undo:last};
+  if(!P.pick.includes(h.i)){P.pick.push(h.i);SFX.click()}
+  cur();
+});
+$('tr-wheel').addEventListener('pointermove',e=>{
+  if(!sw||e.pointerId!==sw.id)return;
+  const h=hit(e);
+  if(h.i>=0){
+    const n=P.pick.length;
+    if(!P.pick.includes(h.i)){P.pick.push(h.i);sw.moved=true;sw.undo=false;Hub.tone(520+P.pick.length*60,0,.06,'triangle',.08);cur()}
+    else if(n>=2&&P.pick[n-2]===h.i){P.pick.pop();sw.moved=true;sw.undo=false;cur()} // geri dönünce son harf silinir
+  }
+  line(h.x,h.y);
+});
+const swEnd=e=>{
+  if(!sw||e.pointerId!==sw.id)return;
+  const s=sw;sw=null;line();
+  if(s.moved){if(P.pick.length>=2)send()}
+  else if(s.undo){P.pick.pop();cur()}
+};
+$('tr-wheel').addEventListener('pointerup',swEnd);$('tr-wheel').addEventListener('pointercancel',swEnd);
+$('tr-wheel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='tr-mix'){if(P&&!P.over){P.pick=[];shuffle(P.letters);SFX.flip();draw();saveDaily()}return}
+  if(e.detail===0)tap(+b.dataset.i); // klavyeyle (Enter/boşluk) seçim
+});
 $('tr-del').addEventListener('click',del);$('tr-go').addEventListener('click',send);$('tr-hint').addEventListener('click',hint);
 $('tr-end').addEventListener('click',()=>{if(P&&!P.over)end(P.found.length===P.targets.length)});
 $('tr-modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;SFX.click();start()});

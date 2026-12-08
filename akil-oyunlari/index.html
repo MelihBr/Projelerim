@@ -263,16 +263,20 @@ table.st th{font:600 13px Fredoka,sans-serif;color:var(--muted)}
 #rk-btns button{min-height:76px;font-size:20px;border:4px solid #0001;box-shadow:0 5px 0 #0003}
 
 /* kelime türet */
-#tr-slots{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:10px}
+#tr-slots{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-top:8px}
 .trw{display:inline-flex;gap:3px}
-.trw i{width:24px;height:28px;border-radius:6px;background:var(--card2);display:grid;place-items:center;font:700 15px Fredoka,sans-serif;font-style:normal}
+.trw i{width:21px;height:25px;border-radius:6px;background:var(--card2);display:grid;place-items:center;font:700 15px Fredoka,sans-serif;font-style:normal}
 .trw.got i{background:var(--game);color:#fff}
 .trw.pop{animation:pop .4s}
-#tr-cur{font:700 30px/1 Fredoka,sans-serif;letter-spacing:.12em;text-align:center;min-height:44px;margin:12px 0 6px;padding:6px 0}
-#tr-wheel{position:relative;width:min(290px,76vw);aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--card);border:1px solid var(--line)}
-.trl{position:absolute;transform:translate(-50%,-50%);width:23%;height:23%;min-height:0;padding:0;border-radius:50%;background:var(--card2);color:var(--ink);font:700 clamp(20px,6vw,28px) Fredoka,sans-serif;border:2px solid var(--line)}
-.trl.on{background:var(--game);color:#fff;border-color:var(--game)}
-.trmix{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--muted);border:2px dashed var(--line);display:grid;place-items:center}
+#tr-cur{font:700 28px/1 Fredoka,sans-serif;letter-spacing:.12em;text-align:center;min-height:38px;margin:8px 0 4px;padding:4px 0}
+#tr-wheel{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;width:min(290px,76vw,36svh);min-width:210px;aspect-ratio:1;margin:0 auto;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+.trl{position:absolute;translate:-50% -50%;transition:background .1s,scale .1s;width:23%;height:23%;min-height:0;padding:0;border-radius:50%;background:var(--card2);color:var(--ink);font:700 clamp(20px,6vw,28px) Fredoka,sans-serif;border:2px solid var(--line)}
+.trl.on{background:var(--game);color:#fff;border-color:var(--game);scale:1.08}
+.trl:active,.trmix:active{transform:none!important}
+#tr-line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#tr-line polyline{fill:none;stroke:var(--game);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.trmix{position:absolute;left:50%;top:50%;translate:-50% -50%;width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:transparent;color:var(--muted);border:2px dashed var(--line);display:grid;place-items:center}
+#g-turet .hud{margin:8px 0}#g-turet .hud div{padding:4px 8px}#g-turet .hud b{font-size:18px}#g-turet .seg{min-height:38px}
 #tr-ex{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 0}
 
 /* kayan blok */
@@ -575,7 +579,7 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
   <div class="row"><button type="button" class="ghost" id="tr-hint">İpucu</button><button type="button" class="ghost" id="tr-end">Bitir</button></div>
   <p class="msg" id="tr-msg" aria-live="polite"></p>
   <p id="tr-ex"></p>
-  <p class="note">Harflere sırayla dokunup kelime kur, sonra Gönder'e bas. Klavyeyle de yazabilirsin. Listede olmayan ama doğru kelimeler bonus puan getirir.</p>
+  <p class="note">Parmağını harfler arasında kaydırarak kelime yaz; parmağını kaldırınca kelime gönderilir. İstersen harflere tek tek dokunup Gönder'e de basabilirsin. Klavyeyle de yazabilirsin. Listede olmayan ama doğru kelimeler bonus puan getirir.</p>
 </section>
 
 <section class="screen hide" id="g-kayan">
