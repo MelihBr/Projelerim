@@ -43,13 +43,16 @@ const rank=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
 const GAMES=[
   {id:'passaparola',name:'Passaparola',c:'#7a1f55',skill:'Kelime',d:'Her harfe bir soru. Sesli okuma, sesle cevap.'},
   {id:'bes-harf',name:'Beş Harf',c:'#1f8a70',skill:'Kelime',d:'Gizli kelimeyi 6 denemede bul. Her gün yeni bir kelime.'},
+  {id:'turet',name:'Kelime Türet',c:'#0e7490',skill:'Kelime',d:'Verilen harflerden kelimeler üret. Her gün yeni harfler.'},
   {id:'cengel',name:'Çengel Bulmaca',c:'#3a5a9a',skill:'Kelime',d:'İpuçlarını çöz, kelimeleri kesiştir.'},
   {id:'kelime-avi',name:'Kelime Avı',c:'#d0602f',skill:'Dikkat',d:'Harflerin arasına gizlenmiş kelimeleri bul.'},
   {id:'sudoku',name:'Sudoku',c:'#2f6fd0',skill:'Mantık',d:'Rakamları satır, sütun ve kutulara yerleştir.'},
+  {id:'kayan',name:'Kayan Blok',c:'#8b5a2b',skill:'Mantık',d:'Blokları kaydır, kırmızı bloğu çıkışa ulaştır. Bölüm bölüm zorlaşır.'},
   {id:'hedef',name:'Hedef Sayı',c:'#8a5a9e',skill:'Matematik',d:'Sayıları işlemlerle birleştirip hedefe ulaş.'},
   {id:'hizli',name:'Hızlı Hesap',c:'#c0392b',skill:'Hız',d:'60 saniyede çözebildiğin kadar işlem çöz.'},
   {id:'renk',name:'Renk Karmaşası',c:'#b8860b',skill:'Odak',d:'Yazıya değil renge bak! Beynini şaşırtma oyunu.'},
-  {id:'hafiza',name:'Hafıza Kartları',c:'#2e8b57',skill:'Hafıza',d:'Kartları çevir, eşleri bul.'}
+  {id:'hafiza',name:'Hafıza Kartları',c:'#2e8b57',skill:'Hafıza',d:'Kartları çevir, eşleri bul.'},
+  {id:'sira',name:'Sıra Hatırla',c:'#d6336c',skill:'Hafıza',d:'Yanan düğmeleri aynı sırayla tekrarla. Sıra her turda uzar.'}
 ];
 const G=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 const T=(x)=>`<text x="50" y="${x.y||58}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="${x.s||22}" fill="${x.f||'#fff'}">${x.t}</text>`;
@@ -62,6 +65,9 @@ const ICON={
   'hedef':'<circle cx="50" cy="50" r="32" fill="#fff"/><circle cx="50" cy="50" r="22" fill="#e9dcf2"/><circle cx="50" cy="50" r="12" fill="#ffc93c"/>'+T({t:'24',f:'#4a2a5e',s:13,y:55}),
   'hizli':'<circle cx="50" cy="54" r="30" fill="#fff"/><rect x="44" y="16" width="12" height="10" rx="3" fill="#fff"/><path d="M50 54V34" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/><path d="M50 54l12 8" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/>',
   'renk':'<rect x="12" y="34" width="76" height="32" rx="16" fill="#fff"/><text x="50" y="57" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="17" fill="#2f6fd0">SARI</text>',
+  'turet':'<circle cx="50" cy="52" r="32" fill="#fff"/>'+T({t:'K',f:'#0e7490',s:18,y:36})+T({t:'E',f:'#0e7490',s:18,y:80})+'<text x="26" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="18" fill="#0e7490">L</text><text x="74" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="18" fill="#0e7490">İ</text><circle cx="50" cy="52" r="7" fill="#ffc93c"/>',
+  'kayan':'<rect x="16" y="16" width="68" height="68" rx="8" fill="#f3dfc1"/><rect x="20" y="40" width="28" height="13" rx="4" fill="#e03131"/><rect x="54" y="20" width="13" height="28" rx="4" fill="#fff"/><rect x="22" y="58" width="40" height="13" rx="4" fill="#fff"/><rect x="69" y="52" width="13" height="28" rx="4" fill="#fff"/><path d="M84 40v13" stroke="#ffc93c" stroke-width="5"/>',
+  'sira':'<rect x="18" y="18" width="30" height="30" rx="8" fill="#ffc93c"/><rect x="52" y="18" width="30" height="30" rx="8" fill="#fff"/><rect x="18" y="52" width="30" height="30" rx="8" fill="#fff"/><rect x="52" y="52" width="30" height="30" rx="8" fill="#fff" opacity=".55"/><circle cx="33" cy="33" r="7" fill="#d6336c"/>',
   'hafiza':'<rect x="16" y="24" width="30" height="42" rx="6" fill="#fff" transform="rotate(-10 31 45)"/><rect x="54" y="30" width="30" height="42" rx="6" fill="#ffc93c" transform="rotate(8 69 51)"/><path d="M31 38l6 11h-12z" fill="#2e8b57" transform="rotate(-10 31 45)"/>'
 };
 const icon=(id,cls='gi')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="${G[id].c}"/>${ICON[id]}</svg>`;
@@ -84,7 +90,10 @@ const MISSIONS=[
   {id:'cg',t:'Bir Çengel Bulmaca çöz',n:1,f:(g,d)=>g==='cengel'&&d.win?1:0},
   {id:'hd',t:'Hedef Sayı\'da tam hedefi tuttur',n:1,f:(g,d)=>g==='hedef'&&d.win?1:0},
   {id:'hz',t:k=>`Hızlı Hesap'ta ${k?10:20} doğru yap`,n:1,f:(g,d,k)=>g==='hizli'&&d.score>=(k?10:20)?1:0},
-  {id:'rk',t:k=>`Renk Karmaşası'nda ${k?15:25} puan yap`,n:1,f:(g,d,k)=>g==='renk'&&d.score>=(k?15:25)?1:0}
+  {id:'rk',t:k=>`Renk Karmaşası'nda ${k?15:25} puan yap`,n:1,f:(g,d,k)=>g==='renk'&&d.score>=(k?15:25)?1:0},
+  {id:'tr',t:k=>`Kelime Türet'te ${k?5:10} kelime bul`,n:1,f:(g,d,k)=>g==='turet'&&d.score>=(k?5:10)?1:0},
+  {id:'kb',t:'Kayan Blok\'ta 2 bölüm geç',n:2,f:(g,d)=>g==='kayan'&&d.win?1:0},
+  {id:'sr',t:k=>`Sıra Hatırla'da ${k?5:8} adıma ulaş`,n:1,f:(g,d,k)=>g==='sira'&&d.score>=(k?5:8)?1:0}
 ];
 const MXP=30,CHEST=60;
 function daily(){
@@ -118,6 +127,9 @@ const BADGES=[
   {id:'hz30',n:'Hesap makinesi',d:'Hızlı Hesap\'ta 30 doğru yap',t:s=>s.count['hz30']>=1},
   {id:'rk40',n:'Lazer odak',d:'Renk Karmaşası\'nda 40 puan yap',t:s=>s.count['rk40']>=1},
   {id:'mm36',n:'Fil hafızası',d:'36 kartlık Hafıza oyununu bitir',t:s=>s.count['mm36']>=1},
+  {id:'tr-tam',n:'Söz ustası',d:'Bir Kelime Türet bulmacasını ipucusuz bitir',t:s=>s.count['tr-tam']>=1},
+  {id:'kb20',n:'Yol açıcı',d:'Kayan Blok\'ta 20 bölüm geç',t:s=>s.count['kb20']>=1},
+  {id:'sr12',n:'Hafıza şampiyonu',d:'Sıra Hatırla\'da 12 adıma ulaş',t:s=>s.count['sr12']>=1},
   {id:'wa-hiz',n:'Kartal göz',d:'Bir Kelime Avı tablosunu 2 dakikadan kısa sürede bitir',t:s=>s.count['wa-hiz']>=1}
 ];
 const BADGE_ICON='<path d="M32 8h36l-8 26H40z" fill="#c03a7a"/><path d="M40 8h20l-4 22H44z" fill="#e7548f"/><circle cx="50" cy="60" r="30" fill="var(--b)"/><circle cx="50" cy="60" r="22" fill="none" stroke="#fff8" stroke-width="3"/>';
@@ -177,7 +189,7 @@ function finish(id,o){
   $('sh-stats').innerHTML=(o.stats||[]).map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('sh-xp').textContent=`+${r.gain} XP`;
   $('sh-notes').innerHTML=r.notes.map(n=>`<li>${esc(n[1])} <b>+${n[2]}</b></li>`).join('')+r.badges.map(b=>`<li>Yeni rozet: ${esc(b.n)}</li>`).join('')+(r.lvUp?`<li>Seviye atladın! Artık ${r.lv}. seviye: ${rank(r.lv)}</li>`:'');
-  sheetAgain=o.again||null;
+  sheetAgain=o.again||null;$('sh-again').textContent=o.againLabel||'Tekrar oyna';
   $('sheet').classList.remove('hide');$('sh-again').focus();
   if(o.win)SFX.win();setTimeout(()=>{SFX.coin();if(r.lvUp)SFX.level()},o.win?700:100);
   drawTop();
@@ -285,7 +297,7 @@ $('pf-snd').addEventListener('change',()=>{soundOn=$('pf-snd').checked;store.set
 $('pf-buzz').addEventListener('change',()=>{buzzOn=$('pf-buzz').checked;store.set('ak-buzz',buzzOn);buzz(40)});
 $('pf-reset').addEventListener('click',()=>{$('confirm').classList.remove('hide')});
 $('cf-no').addEventListener('click',()=>$('confirm').classList.add('hide'));
-$('cf-yes').addEventListener('click',()=>{try{for(const k of Object.keys(localStorage))if(/^(ak-|pp-best|pp-seen|sd-|mm-|wa-|bh-|cg-|hd-|hz-|rk-)/.test(k))localStorage.removeItem(k)}catch(e){}$('confirm').classList.add('hide');location.hash='home';route()});
+$('cf-yes').addEventListener('click',()=>{try{for(const k of Object.keys(localStorage))if(/^(ak-|pp-best|pp-seen|sd-|mm-|wa-|bh-|cg-|hd-|hz-|rk-|tr-|kb-|sr-)/.test(k))localStorage.removeItem(k)}catch(e){}$('confirm').classList.add('hide');location.hash='home';route()});
 
 // ilk açılış: isim ve mod
 function onboard(){
