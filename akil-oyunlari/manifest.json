@@ -1,0 +1,12 @@
+{
+  "name": "Akıl Oyunları",
+  "short_name": "Akıl Oyunları",
+  "description": "Türkçe zeka ve kelime oyunları: Passaparola, Beş Harf, Çengel Bulmaca, Sudoku ve daha fazlası.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7ecdf",
+  "theme_color": "#5b1640",
+  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}

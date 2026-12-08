@@ -74,10 +74,11 @@ function tryWord(cells){
   for(const i of cells){const el=$('wa-grid').children[i];el.classList.add('got');el.style.setProperty('--h',HUES[any.hue%HUES.length])}
   SFX.ok();drawWords();
   if(W.found===W.words.length){
-    SFX.win();const {better,old}=best('wa-'+lvl,W.sec,true);
-    $('wa-msg').className='msg ok';
-    $('wa-msg').textContent=`Hepsini buldun! Süre: ${fmt(W.sec)}.`+(better&&old!=null?' Yeni rekor!':old!=null?` En iyi süren: ${fmt(old)}.`:'');
-    Hub.played('kelime-avi',fmt(W.sec));
+    const {better,old}=best('wa-'+lvl,W.sec,true);
+    $('wa-msg').className='msg ok';$('wa-msg').textContent='Hepsini buldun!';
+    Hub.finish('kelime-avi',{win:true,xp:W.words.length*3+Math.max(0,180-W.sec)/10,label:fmt(W.sec),flags:W.sec<120&&lvl==='yetiskin'?['wa-hiz']:[],
+      title:'Hepsini buldun!',sub:better&&old!=null?'Yeni rekor!':old!=null?`En iyi süren: ${fmt(old)}`:'',
+      stats:[[W.words.length,'kelime'],[fmt(W.sec),'süre']],again:start});
   }
   return true;
 }

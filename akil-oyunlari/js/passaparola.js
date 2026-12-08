@@ -268,7 +268,7 @@ function finish(why){
   const b=store.get('pp-best',null);
   if(!b||c.ok>b.ok||(c.ok===b.ok&&c.bad<b.bad))store.set('pp-best',{ok:c.ok,bad:c.bad});
   SFX.end(c.ok>=LET.length/2);
-  Hub.played('passaparola',`${c.ok} doğru`);
+  Hub.award('passaparola',{win:c.ok>=LET.length/2,score:c.ok,xp:c.ok*2+(c.ok===LET.length?20:0),label:`${c.ok} doğru`,flags:c.ok>=20?['pp20']:[]});
   showBest();st=null;show('end');$('again').focus();
 }
 function showBest(){const b=store.get('pp-best',null);$('best').textContent=b?`En iyi skorun: ${b.ok} doğru, ${b.bad} yanlış.`:''}

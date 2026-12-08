@@ -64,7 +64,7 @@ function drawLevels(){
 }
 function drawPad(){
   const n=S.n;
-  $('sd-pad').style.setProperty('--m',n<=6?n:5);
+  $('sd-pad').style.setProperty('--m',n);
   $('sd-pad').innerHTML=Array.from({length:n},(_,i)=>`<button type="button" class="num" data-v="${i+1}">${i+1}<small></small></button>`).join('');
 }
 function draw(){
@@ -109,11 +109,14 @@ function put(v){
 }
 function check(){
   if(S.v.every((x,i)=>x===S.sol[i])){
-    S.done=true;SFX.win();
+    S.done=true;
     const key='sd-'+S.L.k,{better,old}=best(key,S.sec,true);
-    $('sd-msg').className='msg ok';
-    $('sd-msg').textContent=`Tebrikler, bulmacayı ${fmt(S.sec)} sürede ${S.mist} hatayla çözdün!`+(better&&old!=null?' Yeni rekor!':old!=null?` En iyi süren: ${fmt(old)}.`:'');
-    Hub.played('sudoku',fmt(S.sec));
+    $('sd-msg').className='msg ok';$('sd-msg').textContent='Çözüldü!';
+    const xp={'4':15,'6':25,'9k':35,'9o':50,'9z':70}[S.L.k]-S.hints*3;
+    const flags=[];if(S.L.k==='9z')flags.push('sd-zor');if(!S.mist&&!S.hints&&S.n===9)flags.push('sd-temiz');
+    Hub.finish('sudoku',{win:true,xp,label:fmt(S.sec),flags,title:'Bulmaca çözüldü!',
+      sub:better&&old!=null?'Yeni rekor!':old!=null?`En iyi süren: ${fmt(old)}`:S.L.name,
+      stats:[[fmt(S.sec),'süre'],[S.mist,'hata'],[S.hints,'ipucu']],again:start});
   }
 }
 $('sd-grid').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c){S.sel=+c.dataset.i;draw()}});

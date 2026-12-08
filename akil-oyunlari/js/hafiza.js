@@ -57,11 +57,12 @@ function flip(i){
   stats();
 }
 function win(){
-  SFX.win();
   const {better,old}=best('mm-'+G.L.k,G.moves,true);
-  $('mm-msg').className='msg ok';
-  $('mm-msg').textContent=`Hepsini buldun! ${G.moves} hamle, ${fmt(G.sec)}.`+(better&&old!=null?' Yeni rekor!':old!=null?` En az hamle rekorun: ${old}.`:'');
-  Hub.played('hafiza',`${G.moves} hamle`);
+  $('mm-msg').className='msg ok';$('mm-msg').textContent='Hepsini buldun!';
+  const perfect=G.L.pairs,xp=Math.round(G.L.pairs*3+Math.max(0,perfect*2-G.moves)*2);
+  Hub.finish('hafiza',{win:true,xp,label:`${G.moves} hamle`,flags:G.L.pairs===18?['mm36']:[],title:'Hepsini buldun!',
+    sub:better&&old!=null?'Yeni rekor!':old!=null?`En az hamle rekorun: ${old}`:G.L.name,
+    stats:[[G.moves,'hamle'],[fmt(G.sec),'süre']],again:start});
 }
 function drawLevels(){$('mm-lv').innerHTML=LEVELS[lvl].map(L=>`<button type="button" class="seg" data-k="${L.k}" aria-pressed="${(choice[lvl]||LEVELS[lvl][0].k)===L.k}">${L.name}</button>`).join('')}
 $('mm-grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)flip(+c.dataset.i)});
