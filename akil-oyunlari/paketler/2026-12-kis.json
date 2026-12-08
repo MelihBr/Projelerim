@@ -1,0 +1,38 @@
+{
+  "id": "2026-12-kis",
+  "ad": "Kış paketi",
+  "sorular": [
+    "G|A|Kış mevsiminin ilk ayı|ARALIK",
+    "D|A|Kışın ağaç kovuklarında uyuyan, ceviz ve fındık biriktiren kemirgen|SİNCAP",
+    "H|B|Kışın başımıza taktığımız örgü başlık|BERE",
+    "D|B|Kutuplarda yaşayan, beyaz tüylü iri ayı|BEYAZ AYI/KUTUP AYISI",
+    "H|Ç|Kışın ayağımıza giydiğimiz, su geçirmeyen uzun ayakkabı|ÇİZME",
+    "C|E|Kayak merkezi bulunan, Kayseri'deki sönmüş yanardağ|ERCİYES",
+    "H|E|Kışın ellerimizi sıcak tutan giysi|ELDİVEN",
+    "G|Ş|Kış mevsiminin ikinci ayı|ŞUBAT/OCAK",
+    "D|K|Gökyüzünden düşen altıgen buz kristalleri|KAR",
+    "H|K|Kışın boynumuza sardığımız uzun örgü|ATKI",
+    "C|K|Kış sporlarıyla ünlü, Erzurum'daki kayak merkezi|PALANDÖKEN",
+    "H|S|Odayı ısıtmak için odun ya da kömür yakılan demir araç|SOBA",
+    "S|O|Dört yılda bir yapılan kış sporları yarışmaları: Kış ...|OLİMPİYATLARI/OLİMPİYAT",
+    "S|K|Karlı dağ yamacında iki uzun tahtayla kayılan spor|KAYAK",
+    "S|P|Buz üzerinde bıçaklı ayakkabılarla yapılan spor|PATEN/BUZ PATENİ",
+    "Y|S|Kışın içilen, salep yumrusundan yapılan sıcak içecek|SALEP",
+    "Y|K|Kışın sokakta satılan, ateşte pişirilen kahverengi yemiş|KESTANE",
+    "Y|T|Kışın en çok içilen, tarhanadan yapılan sıcak yemek|TARHANA ÇORBASI/TARHANA",
+    "D|U|Donmuş su|BUZ",
+    "H|Z|Karlı yolda kaymamak için araba lastiklerine takılan halkalı araç|ZİNCİR/KAR ZİNCİRİ"
+  ],
+  "bilgi": [
+    "D|h|Kış uykusuna yatan hayvan hangisidir?|Ayı|Tavşan|Tilki|Kurt",
+    "Y|y|Kışın içilen salep hangi bitkinin yumrusundan yapılır?|Orkide (salep otu)|Patates|Zencefil|Havuç",
+    "C|y|Palandöken kayak merkezi hangi ilimizdedir?|Erzurum|Kars|Bolu|Bursa",
+    "C|y|Uludağ kayak merkezi hangi ilimizdedir?|Bursa|Bolu|Kayseri|Erzurum",
+    "S|y|Kış Olimpiyatları kaç yılda bir yapılır?|4|2|3|5",
+    "B|y|Kar taneleri genellikle kaç köşelidir?|6|4|5|8",
+    "B|y|Suyun donma noktası kaç derecedir?|0 °C|-10 °C|4 °C|10 °C",
+    "S|y|Buz hokeyinde topun yerine kullanılan yassı diske ne ad verilir?|Puck|Raket|Gong|Pim",
+    "D|c|Penguenler nasıl hareket eder?|Yüzer ve yürür|Uçar|Sürünür|Zıplar",
+    "H|c|Kardan adamın burnu genellikle nedir?|Havuç|Elma|Patates|Muz"
+  ]
+}

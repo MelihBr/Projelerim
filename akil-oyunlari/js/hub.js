@@ -44,6 +44,65 @@ const xpAt=n=>50*n*(n-1); // seviye n için gereken toplam XP
 const lvOf=x=>{let n=1;while(xpAt(n+1)<=x)n++;return n};
 const RANKS=[[1,'Çaylak'],[3,'Meraklı'],[5,'Zeki'],[7,'Usta'],[10,'Dahi'],[15,'Efsane']];
 const rank=n=>RANKS.filter(r=>n>=r[0]).pop()[1];
+// --- joker: seviye atlayınca 3, günlük sandıktan 1, ödüllü reklamdan 1
+const jokers=()=>store.get('ak-joker',3);
+function addJoker(n){store.set('ak-joker',jokers()+n);drawJk()}
+function drawJk(){const e=$('jkn');if(e)e.textContent=jokers()}
+let jkCb=null;
+function useJoker(cb){
+  const n=jokers();
+  if(n>0){store.set('ak-joker',n-1);drawJk();SFX.coin();return true}
+  jkCb=cb||null;$('jk-ad').classList.toggle('hide',!(window.Gelir&&Gelir.odulVar()));$('jkr').classList.remove('hide');return false;
+}
+// --- renk temaları: seviyeyle açılır
+const RENK=[['bordo','Bordo',1,'#5b1640','#7a1f55'],['gece','Gece mavisi',3,'#1c3d6e','#2f5fa8'],['orman','Orman',5,'#1f5a3c','#2e8b57'],
+  ['gunbatimi','Gün batımı',8,'#8a3414','#c0541f'],['lavanta','Lavanta',12,'#4b2f7a','#7048e8'],['gece-yarisi','Gece yarısı',16,'#1d232c','#3b4a5e']];
+const renk=()=>RENK.find(r=>r[0]===store.get('ak-renk','bordo'))||RENK[0];
+function applyRenk(){const r=renk();document.documentElement.style.setProperty('--stage',r[3]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=r[3]}
+// --- haftanın teması: her hafta bir kategori; paket sunucusu elle de seçebilir
+const TEMA=[['M','Müzik','Çalgılar, besteciler, türküler'],['C','Coğrafya','Şehirler, dağlar, başkentler'],['B','Bilim','Gezegenler, elementler, mucitler'],['T','Tarih','Savaşlar, devletler, devrimler'],
+  ['D','Doğa ve hayvanlar','Hayvanlar ve bitkiler'],['E','Sanat ve edebiyat','Yazarlar, ressamlar, masallar'],['S','Spor','Kurallar, takımlar, yarışlar'],['Y','Yemek','Yöresel lezzetler, mutfaklar'],
+  ['V','Vücut ve sağlık','Organlar, vitaminler, sağlık'],['A','Atasözü ve deyimler','Sözün kısası'],['N','Teknoloji ve icatlar','Mucitler ve aletler'],['G','Genel kültür','Her şeyden biraz'],['H','Günlük hayat','Evde, sokakta, okulda']];
+const weekNo=()=>Math.floor((dayNo()+3)/7); // pazartesi başlar
+function tema(){
+  const w=weekNo(),o=store.get('akd-tema',null);
+  if(o&&o.w===w&&o.k){const t=TEMA.find(x=>x[0]===o.k);return {w,k:o.k,n:o.n||(t&&t[1])||'',d:o.aciklama||(t&&t[2])||''}}
+  const t=TEMA[w%TEMA.length];return {w,k:t[0],n:t[1],d:t[2]};
+}
+let temaAct=null; // {id,k}: tema turu oynanıyor
+const TEMA_GAMES=[['passaparola','Passaparola'],['bilgi','Bil Bakalım']];
+function playTema(id){const t=tema();temaAct={id,k:t.k};stageAct=null;location.hash=id;if(cur===id)route()}
+const temaFor=id=>temaAct&&temaAct.id===id?temaAct.k:null;
+function drawTema(){
+  const t=tema(),done=store.get('ak-tema-oyna',{})[t.w]||[];
+  $('tema').innerHTML=`<div class="tema" style="--tc:${SK.kelime[1]}"><div><small>Haftanın teması</small><b>${esc(t.n)}</b><small>${esc(t.d)} · tema turlarında +%50 XP</small></div>
+  <div class="row">${TEMA_GAMES.map(([id,n])=>`<button type="button" data-tema="${id}">${esc(n)}${done.includes(id)?' ✓':''}</button>`).join('')}</div></div>`;
+}
+// --- paylaş
+async function share(text){
+  const P=window.Capacitor&&Capacitor.Plugins;
+  try{if(P&&P.Share&&Capacitor.isNativePlatform()){await P.Share.share({text,dialogTitle:'Sonucunu paylaş'});return}}catch(e){return}
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text);toast('Sonuç kopyalandı, istediğin yere yapıştırabilirsin.')}catch(e){toast('Paylaşma bu cihazda desteklenmiyor.')}
+}
+// --- aile profilleri: her profilin ilerlemesi ayrı saklanır; geçişte localStorage'daki ilerleme takası yapılır
+const KEYRE=/^(ak-|pp-best|pp-seen|sd-|mm-|wa-|bh-|cg-|hd-|hz-|rk-|tr-|kb-|sr-|is-|br-|rs-|nd-|dd-|an-|bb-|hb-|ds-)/;
+function profiles(){
+  let L=store.get('akp-list',null);
+  if(!L){L=[{id:'p1',name:(prof&&prof.name)||'Oyuncu'}];store.set('akp-list',L);store.set('akp-cur','p1')}
+  return L;
+}
+const curProf=()=>store.get('akp-cur','p1');
+function switchProfile(id){
+  const c=curProf();if(id===c)return;
+  const snap={};for(const k of Object.keys(localStorage))if(KEYRE.test(k))snap[k]=localStorage.getItem(k);
+  try{localStorage.setItem('akp:'+c,JSON.stringify(snap))}catch(e){toast('Telefonda yer kalmadı, profil değiştirilemedi.');return}
+  for(const k of Object.keys(snap))localStorage.removeItem(k);
+  const nx=store.get('akp:'+id,{});for(const [k,v] of Object.entries(nx))localStorage.setItem(k,v);
+  localStorage.removeItem('akp:'+id);store.set('akp-cur',id);
+  location.hash='home';location.reload();
+}
+function renameProf(name){const L=profiles(),p=L.find(x=>x.id===curProf());if(p){p.name=name;store.set('akp-list',L)}}
 
 // --- oyunlar
 // beş beceri: her oyun birini çalıştırır
@@ -171,7 +230,7 @@ const BADGES=[
   {id:'sr12',n:'Hafıza şampiyonu',d:'Sıra Hatırla\'da 12 adıma ulaş',t:s=>s.count['sr12']>=1},
   {id:'yol10',n:'Yolcu',d:'Yolculukta 10. aşamayı geç',t:(s,x)=>x.jr>=10},
   {id:'yol30',n:'Gezgin',d:'Yolculukta 30. aşamayı geç',t:(s,x)=>x.jr>=30},
-  {id:'denge',n:'Dengeli beyin',d:'Beş becerinin hepsinde 3. seviyeye ulaş',t:(s,x)=>x.skmin>=3},
+  {id:'denge',n:'Dengeli oyuncu',d:'Beş becerinin hepsinde 3. seviyeye ulaş',t:(s,x)=>x.skmin>=3},
   {id:'is-tam',n:'Elektrikçi',d:'Işıkları Söndür\'ü en az hamlede çöz',t:s=>s.count['is-tam']>=1},
   {id:'rs5',n:'Ressam',d:'5 Resimli Bulmaca çöz',t:s=>s.count['rs-win']>=5},
   {id:'bb10',n:'Ansiklopedi',d:'Bil Bakalım\'da 10 soruyu da bil',t:s=>s.count['bb10']>=1},
@@ -206,10 +265,14 @@ function done(id,d){
     dl.prog[mid]=m.f?Math.min(m.n,(dl.prog[mid]||0)+m.f(id,d,k)):Math.min(m.n,m.sk?new Set(dl.games.map(x=>G[x]&&G[x].sk)).size:dl.games.length);
     if(dl.prog[mid]>=m.n){dl.done[mid]=true;gain+=MXP;notes.push(['görev',`Görev tamam: ${mText(m)}`,MXP])}
   }
-  if(!dl.chest&&dl.pick.every(m=>dl.done[m])){dl.chest=true;gain+=CHEST;addCount(st,'chest');notes.push(['sandık','Günlük sandık açıldı!',CHEST])}
+  if(!dl.chest&&dl.pick.every(m=>dl.done[m])){dl.chest=true;gain+=CHEST;addCount(st,'chest');notes.push(['sandık','Günlük sandık açıldı!',CHEST]);addJoker(1);notes.push(['joker','Sandıktan 1 joker',0])}
+  if(temaAct&&temaAct.id===id){const b=Math.round(gain*.5);gain+=b;notes.push(['tema','Haftanın teması bonusu',b]);
+    const tw=store.get('ak-tema-oyna',{}),w=weekNo();tw[w]=[...new Set([...(tw[w]||[]),id])];store.set('ak-tema-oyna',Object.fromEntries(Object.entries(tw).slice(-8)));temaAct=null}
   store.set('ak-daily',dl);
   const before=store.get('ak-xp',0),after=before+gain;store.set('ak-xp',after);
   const lvUp=lvOf(after)>lvOf(before);
+  if(lvUp){const n=3*(lvOf(after)-lvOf(before));addJoker(n);notes.push(['joker',`Seviye ödülü: ${n} joker`,0]);
+    const yeni=RENK.find(r=>r[2]>lvOf(before)&&r[2]<=lvOf(after));if(yeni)notes.push(['renk',`Yeni renk teması açıldı: ${yeni[1]} (Profil)`,0])}
   store.set('ak-stats',st);
   // rozetler
   const skx=store.get('ak-skill',{}),have=store.get('ak-badges',{}),x={streak:streak(),lv:lvOf(after),jr:jdone(),skmin:Math.min(...SKO.map(k=>skLv(skx[k]||0)))},nb=[];
@@ -237,15 +300,16 @@ function toast(html,cls=''){
   setTimeout(()=>t.classList.add('out'),2600);setTimeout(()=>t.remove(),3100);
 }
 // oyun sonu ekranı
-let sheetAgain=null,sheetMenu='oyunlar';
+let sheetAgain=null,sheetMenu='oyunlar',shareText='';
 function finish(id,o){
   const r=done(id,o);
   $('sh-ic').innerHTML=icon(id,'shi');
   $('sh-t').textContent=o.title;$('sh-s').textContent=o.sub||'';
   $('sh-stats').innerHTML=(o.stats||[]).map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
   $('sh-xp').textContent=`+${r.gain} XP`;
-  $('sh-notes').innerHTML=(r.sk?`<li><span class="sktag" style="--c:${SK[r.sk][1]}">${SK[r.sk][0]}</span> becerin gelişti <b>+${r.skGain}</b></li>`:'')+(r.stage&&!r.stage.ok?`<li>Aşama ${r.stage.n} hedefi tutmadı: ${esc(r.stage.txt)}. Tekrar dene!</li>`:'')+r.notes.map(n=>`<li>${esc(n[1])} <b>+${n[2]}</b></li>`).join('')+r.badges.map(b=>`<li>Yeni rozet: ${esc(b.n)}</li>`).join('')+(r.lvUp?`<li>Seviye atladın! Artık ${r.lv}. seviye: ${rank(r.lv)}</li>`:'');
+  $('sh-notes').innerHTML=(r.sk?`<li><span class="sktag" style="--c:${SK[r.sk][1]}">${SK[r.sk][0]}</span> beceri puanı <b>+${r.skGain}</b></li>`:'')+(r.stage&&!r.stage.ok?`<li>Aşama ${r.stage.n} hedefi tutmadı: ${esc(r.stage.txt)}. Tekrar dene!</li>`:'')+r.notes.map(n=>`<li>${esc(n[1])}${n[2]?` <b>+${n[2]}</b>`:''}</li>`).join('')+r.badges.map(b=>`<li>Yeni rozet: ${esc(b.n)}</li>`).join('')+(r.lvUp?`<li>Seviye atladın! Artık ${r.lv}. seviye: ${rank(r.lv)}</li>`:'');
   sheetAgain=o.again||null;$('sh-again').textContent=o.againLabel||'Tekrar oyna';
+  const sr=streak();shareText=`Akıl Oyunları · ${G[id]?G[id].name:''}\n${o.title}${o.label?` (${o.label})`:''}${r.stage&&r.stage.ok?`\nYolculuk: ${r.stage.n}. aşama geçildi`:''}${sr>1?`\n${sr} gündür üst üste oynuyorum!`:''}`;
   sheetMenu=r.stage?'yolculuk':'oyunlar';$('sh-menu').textContent=r.stage?'Yolculuğa dön':'Diğer oyunlar';
   if(r.stage&&r.stage.ok){$('sh-again').textContent='Sonraki aşama';sheetAgain=()=>openStage(jdone()+1)}
   $('sheet').classList.remove('hide');$('sh-again').focus();
@@ -262,8 +326,14 @@ function award(id,o){
   if(r.lvUp)setTimeout(()=>{toast(`Seviye atladın: <b>${r.lv}. seviye, ${rank(r.lv)}</b>`,'lv');SFX.level()},1000);else SFX.coin();
   drawTop();return r;
 }
-$('sh-again').addEventListener('click',()=>{$('sheet').classList.add('hide');SFX.click();sheetAgain&&sheetAgain()});
-$('sh-menu').addEventListener('click',()=>{$('sheet').classList.add('hide');location.hash=sheetMenu});
+const adAfter=()=>{try{window.Gelir&&Gelir.oyunBitti()}catch(e){}};
+$('sh-again').addEventListener('click',()=>{$('sheet').classList.add('hide');SFX.click();sheetAgain&&sheetAgain();adAfter()});
+$('sh-menu').addEventListener('click',()=>{$('sheet').classList.add('hide');location.hash=sheetMenu;adAfter()});
+$('sh-share').addEventListener('click',()=>share(shareText));
+$('jk-no').addEventListener('click',()=>$('jkr').classList.add('hide'));
+$('jk-ad').addEventListener('click',async()=>{$('jkr').classList.add('hide');const ok=await Gelir.odulIzle();if(ok){addJoker(1);toast('<b>+1 joker</b> kazandın','xp');const cb=jkCb;jkCb=null;if(cb)cb()}});
+$('jkpill').addEventListener('click',()=>{location.hash='profil'});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b){audio();SFX.click();playTema(b.dataset.tema)}});
 
 // --- beceriler
 const skAt=n=>25*n*(n-1);
@@ -309,11 +379,11 @@ function drawSkills(){
   const w0=weekOf(0),w1=weekOf(1),lines=[];
   const best=SKO.filter(k=>w0[k]).sort((x,y)=>(w0[y]/Math.max(1,(a[y]||0)-w0[y]))-(w0[x]/Math.max(1,(a[x]||0)-w0[x])));
   for(const k of best.slice(0,3)){const prev=(a[k]||0)-w0[k];
-    lines.push(prev>0?`<p><b>${SK[k][0]}</b> becerin bu hafta <span class="up">%${Math.round(w0[k]/prev*100)}</span> gelişti.</p>`:`<p><b>${SK[k][0]}</b> becerine bu hafta başladın: <span class="up">+${w0[k]} puan</span>.</p>`)}
+    lines.push(prev>0?`<p><b>${SK[k][0]}</b> puanın bu hafta <span class="up">%${Math.round(w0[k]/prev*100)}</span> arttı.</p>`:`<p><b>${SK[k][0]}</b> becerine bu hafta başladın: <span class="up">+${w0[k]} puan</span>.</p>`)}
   const s0=SKO.reduce((t,k)=>t+(w0[k]||0),0),s1=SKO.reduce((t,k)=>t+(w1[k]||0),0);
   if(s0&&s1)lines.push(`<p>Geçen haftaya göre ${s0>=s1?`<span class="up">%${Math.round((s0-s1)/s1*100)} daha çok</span>`:`%${Math.round((s1-s0)/s1*100)} daha az`} çalıştın.</p>`);
   const v=advice();lines.push(`<p class="note">Önerimiz: ${esc(v.t)}. ${esc(v.sub)}</p>`);
-  $('week').innerHTML=lines.length>1?lines.join(''):'<p>Bu hafta henüz oynamadın. Bir oyun bitirdiğinde becerilerinin nasıl geliştiğini burada göreceksin.</p>'+lines.join('');
+  $('week').innerHTML=lines.length>1?lines.join(''):'<p>Bu hafta henüz oynamadın. Bir oyun bitirdiğinde hangi becerileri ne kadar çalıştığını burada göreceksin.</p>'+lines.join('');
 }
 
 // --- yolculuk: sırayla açılan aşamalar; her aşama bir oyun ve bir hedef
@@ -404,6 +474,7 @@ function drawTop(){
   $('xpbar').style.width=pct+'%';$('xptxt').textContent=`${xp-a} / ${b-a} XP`;
   $('lvnum').textContent=lv;$('avatar').textContent=name.slice(0,1).toLocaleUpperCase('tr');
   $('streak').textContent=$('streak2').textContent=streak();
+  drawJk();
 }
 function drawHome(){
   drawTop();
@@ -416,7 +487,7 @@ function drawHome(){
   // günün kelimesi kartı
   const bh=store.get('bh-daily',{});
   $('daily-sub').textContent=bh.date===dkey()&&bh.done?(bh.win?`Bugünkü kelimeyi ${bh.tries} denemede buldun!`:'Bugünkü kelime bitti, yarın yenisi gelir.'):bh.date===dkey()&&bh.guesses&&bh.guesses.length?`${bh.guesses.length}/6 deneme yaptın, devam et!`:'Herkes için aynı kelime. Sen kaç denemede bulacaksın?';
-  drawJcard();drawAdvice();
+  drawJcard();drawAdvice();drawTema();
   // öneriler: bugün oynanmayan oyunlar
   const played=dl.games,rec=GAMES.filter(g=>!played.includes(g.id));
   const pick=(rec.length?rec:GAMES).slice().sort(()=>.5-Math.random()).slice(0,4);
@@ -442,8 +513,30 @@ function drawProfile(){
   $('pf-name').value=(prof&&prof.name)||'';
   for(const b of document.querySelectorAll('#pf-mode button'))b.setAttribute('aria-pressed',b.dataset.l===mode());
   $('pf-snd').checked=soundOn;$('pf-buzz').checked=buzzOn;
-  const st=stats();$('pf-sum').textContent=`Toplam ${st.plays} oyun · ${store.get('ak-xp',0)} XP · en uzun seri için her gün oyna!`;
+  const st=stats();$('pf-sum').textContent=`Toplam ${st.plays} oyun · ${store.get('ak-xp',0)} XP · ${jokers()} joker · hafta ${weekNo()}`;
+  const L=profiles(),c=curProf();
+  $('pf-list').innerHTML=L.map(p=>`<li><button type="button" class="pfb" data-pf="${esc(p.id)}" aria-current="${p.id===c}">${esc(p.name)}${p.id===c?' (şu an)':''}</button>${p.id!==c?`<button type="button" class="pfx" data-pfdel="${esc(p.id)}" aria-label="${esc(p.name)} profilini sil">Sil</button>`:''}</li>`).join('');
+  $('pf-add').classList.toggle('hide',L.length>=6);
+  const lv=lvOf(store.get('ak-xp',0)),cr=renk()[0];
+  $('pf-renk').innerHTML=RENK.map(r=>`<button type="button" style="--rc:${r[3]}" data-renk="${r[0]}" aria-pressed="${r[0]===cr}" ${lv<r[2]?'disabled':''}>${esc(r[1])}<small>${lv<r[2]?`${r[2]}. seviyede`:r[0]===cr?'seçili':'açık'}</small></button>`).join('');
+  const G2=window.Gelir;$('pf-shop').classList.toggle('hide',!(G2&&G2.satinVar()));
+  if(G2&&G2.satinVar()){
+    if(G2.reklamsiz()){$('pf-shop-t').textContent='Reklamsız sürüm açık. Teşekkürler!';$('pf-buy').classList.add('hide')}
+    else G2.fiyat().then(f=>{if(f)$('pf-buy').textContent=`Reklamları kaldır (${f})`});
+  }
 }
+$('pf-renk').addEventListener('click',e=>{const b=e.target.closest('[data-renk]');if(!b||b.disabled)return;store.set('ak-renk',b.dataset.renk);applyRenk();SFX.click();drawProfile()});
+$('pf-list').addEventListener('click',e=>{
+  const s=e.target.closest('[data-pf]'),d=e.target.closest('[data-pfdel]');
+  if(s){switchProfile(s.dataset.pf);return}
+  if(d){const L=profiles(),p=L.find(x=>x.id===d.dataset.pfdel);if(!p||!confirm(`${p.name} profili ve bütün ilerlemesi silinsin mi?`))return;
+    store.set('akp-list',L.filter(x=>x.id!==p.id));localStorage.removeItem('akp:'+p.id);drawProfile()}
+});
+$('pf-add').addEventListener('submit',e=>{e.preventDefault();const name=$('pf-new').value.trim().slice(0,20);if(!name)return;
+  const L=profiles(),id='p'+Date.now().toString(36);L.push({id,name});store.set('akp-list',L);
+  store.set('akp:'+id,{'ak-profile':JSON.stringify({name,mode:'yetiskin',since:dkey(),ask:true})});$('pf-new').value='';switchProfile(id)});
+$('pf-buy').addEventListener('click',async()=>{if(await Gelir.satinAl()){toast('<b>Reklamlar kaldırıldı.</b> Teşekkürler!','badge');drawProfile()}});
+$('pf-restore').addEventListener('click',async()=>{toast(await Gelir.geriYukle()?'Satın alımın geri yüklendi.':'Bu hesapta satın alım bulunamadı.');drawProfile()});
 
 let cur=null;
 const TABS=['home','yolculuk','oyunlar','gelisim','profil'];
@@ -454,9 +547,11 @@ function route(){
   cur=g?h:null;
   $('sheet').classList.add('hide');
   $('stage').classList.add('hide');
-  if(!g)stageAct=null;
+  if(!g){stageAct=null;temaAct=null}
+  if(g&&temaAct&&temaAct.id!==h)temaAct=null;
   const band=$('goalband');
-  if(g&&stageAct&&stageAct.id===h){band.innerHTML=`<b>Aşama ${stageAct.n}</b><span>${esc(stageAct.goal.txt)}</span>`;band.classList.remove('hide')}else band.classList.add('hide');
+  if(g&&stageAct&&stageAct.id===h){band.innerHTML=`<b>Aşama ${stageAct.n}</b><span>${esc(stageAct.goal.txt)}</span>`;band.classList.remove('hide')}
+  else if(g&&temaAct&&temaAct.id===h){band.innerHTML=`<b>Haftanın teması</b><span>${esc(tema().n)} soruları · +%50 XP</span>`;band.classList.remove('hide')}else band.classList.add('hide');
   for(const s of document.querySelectorAll('.screen')){const on=s.id===(g?'g-'+h:'t-'+tab);s.classList.toggle('hide',!on);
     if(on){s.classList.remove('in','slide');void s.offsetWidth;s.classList.add(g?'slide':'in')}}
   document.body.classList.toggle('ingame',!!g);
@@ -466,7 +561,7 @@ function route(){
     document.documentElement.style.setProperty('--game',g.c);
     api[h]&&api[h].enter(mode());
   }else{
-    document.documentElement.style.setProperty('--game','#7a1f55');
+    document.documentElement.style.setProperty('--game',renk()[4]);
     ({home:drawHome,yolculuk:drawJourney,oyunlar:drawGames,gelisim:drawGelisim,profil:drawProfile})[tab]();
   }
   document.querySelector('.app').scrollTo?.(0,0);window.scrollTo(0,0);
@@ -477,23 +572,24 @@ $('daily-go').addEventListener('click',()=>{audio();store.set('bh-want-daily',tr
 window.addEventListener('hashchange',route);
 
 // profil ayarları
-$('pf-name').addEventListener('change',()=>{prof={...(prof||{}),name:$('pf-name').value.trim().slice(0,20)||'Oyuncu'};store.set('ak-profile',prof);drawTop()});
+$('pf-name').addEventListener('change',()=>{prof={...(prof||{}),name:$('pf-name').value.trim().slice(0,20)||'Oyuncu'};store.set('ak-profile',prof);renameProf(prof.name);drawTop()});
 $('pf-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prof={...(prof||{}),mode:b.dataset.l};store.set('ak-profile',prof);SFX.click();drawProfile()});
 $('pf-snd').addEventListener('change',()=>{soundOn=$('pf-snd').checked;store.set('pp-sound',soundOn);if(soundOn)SFX.ok()});
 $('pf-buzz').addEventListener('change',()=>{buzzOn=$('pf-buzz').checked;store.set('ak-buzz',buzzOn);buzz(40)});
 $('pf-reset').addEventListener('click',()=>{$('confirm').classList.remove('hide')});
 $('cf-no').addEventListener('click',()=>$('confirm').classList.add('hide'));
-$('cf-yes').addEventListener('click',()=>{try{for(const k of Object.keys(localStorage))if(/^(ak-|pp-best|pp-seen|sd-|mm-|wa-|bh-|cg-|hd-|hz-|rk-|tr-|kb-|sr-|is-|br-|rs-|nd-|dd-|an-|bb-|hb-|ds-)/.test(k))localStorage.removeItem(k)}catch(e){}$('confirm').classList.add('hide');location.hash='home';route()});
+$('cf-yes').addEventListener('click',()=>{try{for(const k of Object.keys(localStorage))if(KEYRE.test(k))localStorage.removeItem(k)}catch(e){}$('confirm').classList.add('hide');location.hash='home';route()});
 
 // ilk açılış: isim ve mod
 function onboard(){
   $('welcome').classList.remove('hide');
   let m='yetiskin';
   $('wl-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;m=b.dataset.l;for(const x of $('wl-mode').children)x.setAttribute('aria-pressed',x===b)});
-  $('wl-form').addEventListener('submit',e=>{e.preventDefault();audio();prof={name:$('wl-name').value.trim().slice(0,20)||'Oyuncu',mode:m,since:dkey()};store.set('ak-profile',prof);$('welcome').classList.add('hide');SFX.win();route()});
+  $('wl-form').addEventListener('submit',e=>{e.preventDefault();audio();prof={name:$('wl-name').value.trim().slice(0,20)||'Oyuncu',mode:m,since:dkey()};store.set('ak-profile',prof);renameProf(prof.name);$('welcome').classList.add('hide');SFX.win();route()});
 }
-if(!prof)onboard();
+if(!prof||prof.ask){if(prof&&prof.name)$('wl-name').value=prof.name;onboard()}
+profiles();applyRenk();
 setTimeout(()=>{route();setTimeout(()=>{const s=$('splash');s.classList.add('out');setTimeout(()=>s.remove(),450)},500)},0);
 
-return {shuffle,intro,icon:(id,c)=>icon(id,c),SK,G,stage:()=>stageAct,openStage,jdone,store,audio,tone,SFX,register,done,finish,award,best,getBest,esc,fmt,rng,dkey,dayNo,keyboard,keyOf,toast,buzz,level:mode,active:id=>cur===id,played:(id,label)=>award(id,{label,xp:10})};
+return {jokers,useJoker,addJoker,temaFor,tema,share,shuffle,intro,icon:(id,c)=>icon(id,c),SK,G,stage:()=>stageAct,openStage,jdone,store,audio,tone,SFX,register,done,finish,award,best,getBest,esc,fmt,rng,dkey,dayNo,keyboard,keyOf,toast,buzz,level:mode,active:id=>cur===id,played:(id,label)=>award(id,{label,xp:10})};
 })();

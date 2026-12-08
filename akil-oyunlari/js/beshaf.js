@@ -32,7 +32,7 @@ function start(m){
     B={word:LIST[n][Math.floor(Math.random()*LIST[n].length)],guesses:[],cur:'',done:false,daily:false,n};
   }
   $('bh-board').innerHTML=Array.from({length:TRIES},()=>`<div class="bhr" style="--len:${n}">${'<div class="bhc"></div>'.repeat(n)}</div>`).join('');
-  kb.reset();
+  kb.reset();B.open=[];$('bh-hint').disabled=B.done;
   B.guesses.forEach((g,i)=>paintRow(i,g,false));
   msg(B.done?(B.guesses.includes(B.word)?`Bugünkü kelimeyi buldun: ${B.word}. Yarın yeni kelime!`:`Bugünkü kelime ${B.word} idi. Yarın yeni kelime!`):modeSel==='daily'?'Günün kelimesi: herkes aynı kelimeyi arıyor.':'Serbest oyun: istediğin kadar oyna.','');
   drawCur();
@@ -58,7 +58,7 @@ function key(k){
     const g=B.cur;B.guesses.push(g);B.cur='';paintRow(B.guesses.length-1,g,true);SFX.flip();
     const win=g===B.word,over=win||B.guesses.length>=TRIES;
     if(B.daily)store.set('bh-daily',{date:Hub.dkey(),len:B.n,guesses:B.guesses,done:over,win,tries:B.guesses.length});
-    if(over){B.done=true;setTimeout(()=>end(win),B.n*120+450)}else msg('','');
+    if(over){B.done=true;$('bh-hint').disabled=true;setTimeout(()=>end(win),B.n*120+450)}else msg(B.open&&B.open.length?`İpucu: ${B.open.map(j=>`${j+1}. harf ${[...B.word][j]}`).join(', ')}`:'','');
     return;
   }
   if([...B.cur].length<B.n){B.cur+=k;SFX.click();drawCur()}
@@ -80,6 +80,16 @@ function end(win){
 kb=Hub.keyboard($('bh-kb'),key,{enter:'Tamam'});
 $('bh-modes').addEventListener('click',e=>{const b=e.target.closest('.seg');if(b){SFX.click();start(b.dataset.m)}});
 document.addEventListener('keydown',e=>{if(!Hub.active('bes-harf')||e.target.matches('input,textarea,select'))return;const k=Hub.keyOf(e);if(k){e.preventDefault();key(k)}});
+// joker: henüz yeşil bulunmamış bir harfin yerini gösterir
+$('bh-hint').addEventListener('click',()=>{
+  if(!B||B.done)return;const a=[...B.word];
+  const found=new Set();B.guesses.forEach(g=>[...g].forEach((ch,i)=>{if(ch===a[i])found.add(i)}));
+  const left=a.map((_,i)=>i).filter(i=>!found.has(i)&&!B.open.includes(i));
+  if(!left.length){msg('Bütün harflerin yerini zaten biliyorsun!','');return}
+  if(!Hub.useJoker())return;
+  const i=left[Math.floor(Math.random()*left.length)];B.open.push(i);
+  msg(`İpucu: ${B.open.sort((x,y)=>x-y).map(j=>`${j+1}. harf ${a[j]}`).join(', ')}`,'');
+});
 Hub.register('bes-harf',{
   enter(level){lvl=level;if(store.get('bh-want-daily',false)){store.set('bh-want-daily',false);modeSel='daily'}start()},
   leave(){}

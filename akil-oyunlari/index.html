@@ -87,6 +87,16 @@ h2.sec small{font:600 13px Nunito,sans-serif;color:var(--muted)}
 .xpline{height:12px;background:#ffffff26;border-radius:99px;overflow:hidden}
 #xpbar{display:block;height:100%;background:linear-gradient(90deg,#ffc93c,#ffe08a);border-radius:99px;transition:width .6s}
 #xptxt{font:600 12px Fredoka,sans-serif;color:#ffd9ec}
+.jkpill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;background:#ffffff22;color:#fff;border-radius:99px;padding:3px 10px 3px 5px;font:600 13px Fredoka,sans-serif;min-height:0;position:relative;z-index:1}.jkpill svg{width:18px;height:18px}
+.tema{display:grid;gap:10px;background:linear-gradient(135deg,var(--tc),#2a0d20);color:#fff;border-radius:22px;padding:14px 16px;margin-top:12px}
+.tema b{font:700 18px Fredoka,sans-serif}.tema small{display:block;color:#ffffffcc;font-size:14px;line-height:1.3}.tema .row{margin:0}.tema button{background:#ffffff26;color:#fff;min-height:42px;font-size:15px}
+.sh-share{width:100%;margin-top:10px;display:inline-flex;gap:8px;justify-content:center;align-items:center}.sh-share svg{width:20px;height:20px;fill:currentColor}
+#pf-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}#pf-list li{display:flex;gap:8px;align-items:center}
+#pf-list .pfb{flex:1;text-align:left;background:var(--card2);color:var(--ink);min-height:46px;font-size:16px}#pf-list .pfb[aria-current=true]{outline:3px solid var(--cur)}
+#pf-list .pfx{background:none;color:var(--muted);min-height:40px;padding:0 10px}
+.pfadd{display:flex;gap:8px;margin-top:10px}.pfadd input{flex:1}
+.renkler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.renkler button{background:var(--rc);color:#fff;min-height:58px;font-size:14px;line-height:1.2;padding:6px}
+.renkler button[aria-pressed=true]{outline:3px solid var(--cur);outline-offset:2px}.renkler button:disabled{opacity:.45}.renkler small{display:block;font:500 12px Nunito,sans-serif}
 .flame{display:grid;justify-items:center;font:700 22px Fredoka,sans-serif;position:relative;z-index:1}
 .flame svg{width:34px;height:34px}.flame small{font:600 11px Fredoka,sans-serif;color:#ffd9ec}
 .daily{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#1f8a70;color:#fff;border-radius:22px;padding:16px;margin-top:14px;cursor:pointer;text-align:left;width:100%;font:inherit;border:0}
@@ -522,13 +532,14 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 <section class="screen" id="t-home">
   <div class="hero">
     <div class="avatar"><span id="avatar">O</span><i id="lvnum">1</i></div>
-    <div><h2 id="hello">Merhaba</h2><div class="rk" id="rank"></div></div>
+    <div><h2 id="hello">Merhaba</h2><div class="rk" id="rank"></div><button type="button" class="jkpill" id="jkpill" aria-label="Jokerlerin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" fill="#ffc93c"/><path d="M12 7l1.6 3.3 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#7a1f55"/></svg><span id="jkn">3</span> joker</button></div>
     <div class="flame"><svg viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-2 1-5 0-9z" fill="#ffc93c"/></svg><span id="streak">0</span><small>gün seri</small></div>
     <div class="xpwrap"><div class="xpline"><span id="xpbar"></span></div><span id="xptxt"></span></div>
   </div>
   <button type="button" class="daily" id="daily-go"><span class="tiles" aria-hidden="true"><i class="g"></i><i></i><i class="y"></i><i></i><i class="g"></i><i class="g"></i></span><span><b>Günün kelimesi</b><span id="daily-sub"></span></span></button>
   <button type="button" class="jcard" id="jgo"></button>
   <div id="advice"></div>
+  <div id="tema"></div>
   <h2 class="sec">Günlük görevler <small>her gün yenilenir</small></h2>
   <ul id="missions"></ul>
   <div class="chest" id="chest"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="17" width="30" height="18" rx="3" fill="#b5651d"/><rect x="5" y="17" width="30" height="5" fill="#8a4a12"/><g class="lid"><path d="M5 17a15 9 0 0 1 30 0z" fill="#d08a3a"/></g><rect x="17" y="19" width="6" height="7" rx="1" fill="#ffc93c"/></svg><span id="chestT"></span></div>
@@ -547,7 +558,7 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 </section>
 <!-- rozetler -->
 <section class="screen hide" id="t-gelisim">
-  <h2 class="sec" style="margin-top:4px">Beyin haritan <small id="sk-sum"></small></h2>
+  <h2 class="sec" style="margin-top:4px">Beceri haritan <small id="sk-sum"></small></h2>
   <div class="panel skpanel"><svg id="radar" viewBox="-130 -118 260 240" role="img" aria-label="Beceri grafiği"></svg><ul id="sklist"></ul></div>
   <h2 class="sec">Bu hafta</h2>
   <div class="panel" id="week"></div>
@@ -565,6 +576,22 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
     <div style="font-weight:700;margin:16px 0 6px">Mod</div>
     <div class="seg2" id="pf-mode"><button type="button" data-l="cocuk">Çocuk</button><button type="button" data-l="yetiskin">Yetişkin</button></div>
     <p class="note">Çocuk modunda bulmacalar küçük, sorular kolay ve süreler daha uzun olur.</p>
+  </div>
+  <h2 class="sec">Aile profilleri</h2>
+  <div class="panel">
+    <ul id="pf-list"></ul>
+    <form id="pf-add" class="pfadd"><input type="text" id="pf-new" maxlength="20" placeholder="Yeni profil adı" aria-label="Yeni profil adı"><button type="submit">Ekle</button></form>
+    <p class="note">Her profilin XP'si, rozetleri, serisi ve aşamaları ayrı tutulur. Çocuğun ve senin ilerlemen karışmaz.</p>
+  </div>
+  <h2 class="sec">Seviye ödülleri</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Her seviye atlayışında <b>3 joker</b>, günlük sandıktan <b>1 joker</b> kazanırsın. Jokerle Bil Bakalım'da yarı yarıya, Passaparola'da harf ipucu, Beş Harf'te harf açma kullanabilirsin. Bazı seviyelerde yeni renk teması açılır.</p>
+    <div id="pf-renk" class="renkler"></div>
+  </div>
+  <div class="panel hide" id="pf-shop" style="margin-top:12px">
+    <b style="font:700 17px Fredoka,sans-serif">Reklamsız oyna</b>
+    <p class="note" id="pf-shop-t">Tek seferlik satın alımla bütün reklamlar kalkar.</p>
+    <div class="row"><button type="button" id="pf-buy">Reklamları kaldır</button><button type="button" class="ghost" id="pf-restore">Satın alımı geri yükle</button></div>
   </div>
   <h2 class="sec">Ayarlar</h2>
   <div class="panel" style="padding-block:4px">
@@ -614,7 +641,7 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
     <form id="f" autocomplete="off"><input id="ans" aria-label="Cevabın" placeholder="Cevabını yaz" autocapitalize="characters" spellcheck="false"></form>
     <div class="row"><button id="send" form="f" type="submit">Cevapla</button><button class="alt" id="pas" type="button">Pas</button><button id="mic" type="button" aria-pressed="false" class="hide"><i></i><span>Mikrofon</span></button></div>
     <p class="heard" id="heard" aria-live="polite"></p>
-    <div class="row"><button class="ghost" id="again2" type="button">Tekrar oku</button><button class="ghost" id="pause" type="button">Duraklat</button><button class="ghost" id="quit" type="button">Bitir</button></div>
+    <div class="row"><button class="ghost" id="again2" type="button">Tekrar oku</button><button class="ghost" id="hintpp" type="button">İpucu · 1 joker</button><button class="ghost" id="pause" type="button">Duraklat</button><button class="ghost" id="quit" type="button">Bitir</button></div>
     <p class="flash" id="flash" aria-live="polite"></p>
     <p class="keys">Enter: cevapla · Boş Enter ya da “pas” yazmak: pas geç · Esc: duraklat. Türkçe klavyen yoksa Ç, Ş, Ğ yerine C, S, G yazabilirsin. Mikrofon açıkken cevabı söyle; “pas”, “tekrar”, “duraklat” ve “devam” komutlarını da kullanabilirsin.</p>
   </section>
@@ -635,6 +662,7 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
   <p class="msg" id="bh-msg" aria-live="polite" style="text-align:center"></p>
   <div id="bh-board"></div>
   <div class="kb" id="bh-kb"></div>
+  <div class="row"><button type="button" class="ghost" id="bh-hint">Harf aç · 1 joker</button></div>
   <p class="note" style="text-align:center">Yeşil: harf doğru yerde. Sarı: harf var ama başka yerde. Gri: harf kelimede yok.</p>
 </section>
 
@@ -781,6 +809,10 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" rx="26" fill="#ffc93c"/><circle cx="50" cy="50" r="28" fill="none" stroke="#7a1f55" stroke-width="8" stroke-dasharray="6 6"/><text x="50" y="60" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="28" fill="#7a1f55">A</text></svg><b>Akıl Oyunları</b></div>
 
+<div class="overlay hide" id="jkr" role="dialog" aria-modal="true" aria-labelledby="jk-t" style="align-items:center">
+  <div class="modal"><h2 id="jk-t">Jokerin kalmadı</h2><p>Her seviye atlayışında 3, günlük sandıktan 1 joker kazanırsın.</p>
+  <div class="row"><button type="button" class="ghost" id="jk-no">Tamam</button><button type="button" class="hide" id="jk-ad">Reklam izle, +1 joker</button></div></div>
+</div>
 <div class="overlay hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">
   <div class="sheet">
     <div id="sh-ic"></div>
@@ -789,6 +821,7 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
     <span id="sh-xp"></span>
     <ul id="sh-notes"></ul>
     <div class="row" style="margin-top:18px"><button type="button" class="ghost" id="sh-menu">Diğer oyunlar</button><button type="button" class="alt" id="sh-again">Tekrar oyna</button></div>
+    <button type="button" class="ghost sh-share" id="sh-share"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4" stroke="currentColor" stroke-width="2"/></svg>Sonucu paylaş</button>
   </div>
 </div>
 
@@ -812,9 +845,12 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 </div>
 
 <script src="js/native.js"></script>
+<script src="js/gelir.js"></script>
 <script src="js/hub.js"></script>
 <script src="sorular.js"></script>
 <script src="js/sorular-ek.js"></script>
+<script src="js/bilgi-sorular.js"></script>
+<script src="js/paketler.js"></script>
 <script src="js/kelimeler.js"></script>
 <script src="js/sozluk.js"></script>
 <script src="js/kayan-bolumler.js"></script>
@@ -837,7 +873,6 @@ textarea{min-height:150px;font:14px/1.5 ui-monospace,Menlo,monospace}
 <script src="js/degisti.js"></script>
 <script src="js/dondur.js"></script>
 <script src="js/anagram.js"></script>
-<script src="js/bilgi-sorular.js"></script>
 <script src="js/bilgi.js"></script>
 <script src="js/buyuk.js"></script>
 <script src="js/dizi.js"></script>

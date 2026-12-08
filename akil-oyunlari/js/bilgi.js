@@ -17,17 +17,20 @@ const ALL=(window.BILGI||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).f
   .map(([c,l,q,a,...w])=>({c,l,q,a,w,id:q}));
 let lvl='yetiskin',B=null,timer=null;
 function intro(){
-  Hub.intro($('bb-intro'),{id:'bilgi',title:'Bil Bakalım',text:`10 soru, her birinde dört şık. Ne kadar hızlı bilirsen o kadar çok puan! Bir kez yarı yarıya jokerin var. ${lvl==='cocuk'?'Sorular doğa, bilim, günlük hayat ve masallardan.':'Coğrafyadan tarihe, bilimden edebiyata 13 kategoriden sorular.'}`,best:Hub.getBest('bb-'+lvl)!=null?Hub.getBest('bb-'+lvl)+' puan':null,start});
+  Hub.intro($('bb-intro'),{id:'bilgi',title:'Bil Bakalım',text:`10 soru, her birinde dört şık. Ne kadar hızlı bilirsen o kadar çok puan! Bir yarı yarıya hakkın ücretsiz; sonrakiler için joker harcarsın. ${lvl==='cocuk'?'Sorular doğa, bilim, günlük hayat ve masallardan.':'Coğrafyadan tarihe, bilimden edebiyata 13 kategoriden sorular.'}`,best:Hub.getBest('bb-'+lvl)!=null?Hub.getBest('bb-'+lvl)+' puan':null,start});
   $('bb-intro').classList.remove('hide');$('bb-play').classList.add('hide');
 }
 function start(){
-  const pool=ALL.filter(x=>lvl==='cocuk'?x.l!=='y':x.l!=='c');
+  const tk=Hub.temaFor('bilgi'),all=ALL.filter(x=>lvl==='cocuk'?x.l!=='y':x.l!=='c');
+  // haftanın teması: önce o kategoriden sorular, yetmezse diğerleri
+  const pool=tk&&all.filter(x=>x.c===tk).length>=6?all.filter(x=>x.c===tk):all;
   const seen=new Set(Hub.store.get('bb-seen',[]));
   const fresh=shuffle(pool.filter(x=>!seen.has(x.id))),old=shuffle(pool.filter(x=>seen.has(x.id)));
   const qs=[],per={};
   for(const x of [...fresh,...old]){if((per[x.c]||0)>=2&&fresh.length>=10)continue;per[x.c]=(per[x.c]||0)+1;qs.push(x);if(qs.length===10)break}
   const ids=qs.map(x=>x.id);Hub.store.set('bb-seen',[...seen].filter(id=>!ids.includes(id)).concat(ids).slice(-Math.floor(pool.length*.8)));
-  B={qs,i:0,s:0,p:0,joker:true,over:false,lock:false};
+  if(tk&&qs.length<10)for(const x of shuffle(all))if(!qs.includes(x)){qs.push(x);if(qs.length===10)break}
+  B={qs,i:0,s:0,p:0,joker:true,over:false,lock:false,used:false};
   $('bb-intro').classList.add('hide');$('bb-play').classList.remove('hide');
   ask();
 }
@@ -38,7 +41,7 @@ function ask(){
   $('bb-cat').textContent=CAT[x.c];$('bb-cat').style.setProperty('--c','var(--game)');
   $('bb-q').textContent=x.q;
   $('bb-opts').innerHTML=B.opts.map((o,i)=>`<button type="button" class="bbo" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('');
-  $('bb-joker').disabled=!B.joker;
+  B.used=false;$('bb-joker').disabled=false;$('bb-joker').textContent=B.joker?'Yarı yarıya (ücretsiz)':`Yarı yarıya · 1 joker (${Hub.jokers()})`;
   const T=lvl==='cocuk'?30:20;B.t0=Date.now();B.T=T;
   const bar=$('bb-bar');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition=`width ${T}s linear`;bar.style.width='0%';
   clearTimeout(timer);timer=setTimeout(()=>pick(-1),T*1000);
@@ -62,7 +65,10 @@ function end(){
 }
 $('bb-opts').addEventListener('click',e=>{const b=e.target.closest('.bbo');if(b)pick(+b.dataset.i)});
 $('bb-joker').addEventListener('click',()=>{
-  if(!B||B.lock||!B.joker)return;B.joker=false;$('bb-joker').disabled=true;SFX.flip();
+  if(!B||B.lock||B.used)return;
+  // ilk yarı yarıya ücretsiz; sonrakiler için joker harcanır (her soruda bir kez)
+  if(B.joker)B.joker=false;else if(!Hub.useJoker())return;
+  B.used=true;$('bb-joker').disabled=true;SFX.flip();
   const els=$('bb-opts').children,w=shuffle([0,1,2,3].filter(i=>i!==B.ans)).slice(0,2);
   for(const i of w){els[i].disabled=true;els[i].classList.add('gone')}
 });

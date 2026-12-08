@@ -68,9 +68,10 @@ function readCustom(){
 $('custom').addEventListener('input',readCustom);
 
 // --- soru seçimi: son oyunlarda sorulanları mümkün olduğunca tekrar sorma
+let force=null; // haftanın teması turunda tek kategori
 function choose(L,seen){
-  const mine=sel.has('K')?custom.filter(x=>x.L===L):[];
-  let pool=mine.length?mine:BANK.filter(x=>x.L===L&&(sel.size===0||sel.has(x.k)));
+  const mine=!force&&sel.has('K')?custom.filter(x=>x.L===L):[];
+  let pool=mine.length?mine:BANK.filter(x=>x.L===L&&(force?x.k===force:(sel.size===0||sel.has(x.k))));
   if(!pool.length)pool=BANK.filter(x=>x.L===L);
   const fresh=pool.filter(x=>!seen.has(x.id));
   const from=fresh.length?fresh:pool;
@@ -211,7 +212,7 @@ const tiles=LET.map((_,i)=>$('t'+i));
 
 function show(id){for(const s of['setup','play','end'])$(s).classList.toggle('hide',s!==id)}
 function start(){
-  readCustom();
+  readCustom();force=Hub.temaFor('passaparola');
   const seen=new Set(store.get('pp-seen',[]));
   const qs=LET.map(L=>({...choose(L,seen),s:'wait',given:''}));
   remember(qs.map(x=>x.id));
@@ -231,7 +232,7 @@ function render(){
   const c=CAT[x.k]||CAT.G;$('tag').textContent=c.n;$('tag').style.background=c.c;
   $('q').textContent=x.q;
   const n=counts();$('cOk').textContent=n.ok;$('cBad').textContent=n.bad;$('cPas').textContent=n.rest;
-  $('ans').value='';
+  $('ans').value='';x.hint=x.hint||0;$('hintpp').disabled=x.hint>=2;
 }
 function showTime(){$('time').textContent=st.left;$('time').classList.toggle('low',st.left<=15)}
 function tick(){
@@ -286,6 +287,12 @@ $('start').addEventListener('click',go);
 $('again').addEventListener('click',go);
 $('back').addEventListener('click',()=>{show('setup');tiles.forEach(t=>t.className='t');$('time').textContent=$('dur').value;$('start').focus()});
 $('f').addEventListener('submit',e=>{e.preventDefault();if(st&&!st.paused){answer($('ans').value);$('ans').focus()}});
+$('hintpp').addEventListener('click',()=>{
+  if(!st||st.paused)return;const x=st.qs[st.i];if((x.hint||0)>=2)return;
+  if(!Hub.useJoker())return;
+  x.hint=(x.hint||0)+1;const a=[...x.a[0]],k=x.hint+(a[0]===x.L?1:0);
+  flash(`İpucu: ${a.map((ch,i)=>ch===' '?' ':i<k?ch:'_').join(' ')} (${a.filter(c=>c!==' ').length} harf)`,'');$('hintpp').disabled=x.hint>=2;$('ans').focus();
+});
 $('pas').addEventListener('click',()=>{if(st&&!st.paused){answer('');$('ans').focus()}});
 $('pause').addEventListener('click',pause);
 $('quit').addEventListener('click',()=>finish('Oyunu bitirdin'));
