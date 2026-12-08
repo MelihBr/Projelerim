@@ -1,0 +1,23 @@
+{
+  "name": "akil-oyunlari",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Türkçe zeka ve kelime oyunları (Android / iOS)",
+  "scripts": {
+    "build": "node scripts/www.js",
+    "sync": "npm run build && npx cap sync",
+    "android": "npm run sync && npx cap open android",
+    "ios": "npm run sync && npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor-community/speech-recognition": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "com.akiloyunlari.app",
+  "appName": "Akıl Oyunları",
+  "webDir": "www",
+  "backgroundColor": "#f7ecdf",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}

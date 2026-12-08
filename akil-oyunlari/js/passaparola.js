@@ -91,7 +91,7 @@ const CVOICES=[['buttery','Yumuşak'],['airy','Hafif'],['glassy','Berrak'],['rou
 let tts=null,dic=null,ready=false,speaking=false,lastSpoke=0,wantMic=false,rec=null,micOn=false,taken=false;
 const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})()||!!window.claude;
 const SR=inFrame?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
-const synth=window.speechSynthesis;
+const synth=window.speechSynthesis,NV=window.NativeVoice||null;
 function devVoices(){
   try{const q=v=>/natural|neural|online|premium|enhanced|google/i.test(v.name)?0:1;
     return (synth?synth.getVoices():[]).filter(v=>/^tr/i.test(v.lang)).sort((a,b)=>q(a)-q(b))}catch(e){return []}
@@ -127,8 +127,9 @@ function micUI(){
   $('mic').classList.toggle('hide',!ok||!st||!$('optMic').checked);
   micState(micOn);
 }
-function hush(){try{synth&&synth.cancel()}catch(e){}try{tts&&speaking&&tts.stop()}catch(e){}speaking=false}
+function hush(){try{NV&&NV.stopSpeak&&NV.stopSpeak()}catch(e){}try{synth&&synth.cancel()}catch(e){}try{tts&&speaking&&tts.stop()}catch(e){}speaking=false}
 function sayDevice(text,done){
+  if(NV&&NV.speak){speaking=true;NV.speak(text,+$('optRate').value).then(done,done);return}
   try{const uri=$('optVoice').value.slice(2),vs=devVoices(),v=vs.find(x=>x.voiceURI===uri)||vs[0];
     const u=new SpeechSynthesisUtterance(text);u.lang='tr-TR';if(v)u.voice=v;u.rate=+$('optRate').value;u.onend=u.onerror=done;speaking=true;synth.speak(u)}catch(e){done()}
 }
@@ -139,7 +140,7 @@ function say(text,force){
     speaking=true;
     tts.speak(text,{voice:$('optVoice').value.slice(2),rate:Math.min(+$('optRate').value,1.5),language:'tr'})
       .then(done,e=>{const c=e&&e.code;if(c==='not_granted'){tts=null;fillVoices();micUI()}if(c!=='viewer_stopped'&&synth)sayDevice(text,done);else done()});
-  }else if(synth)sayDevice(text,done);
+  }else if(synth||(NV&&NV.speak))sayDevice(text,done);
 }
 function readQ(){
   if(!st)return;const x=st.qs[st.i],n=NAMES[x.L]||x.L;
@@ -162,7 +163,7 @@ async function heard(text){
 function partial(text){if(st&&!st.paused&&(ptt()||!speaking&&Date.now()-lastSpoke>=700))$('ans').value=up(text)}
 function micFail(c){
   micState(false);wantMic=false;
-  if(c==='not_granted'){$('optMic').checked=false;store.set('pp-mic',false);micUI();flash('Mikrofon izni kapalı. Tarayıcının adres çubuğundaki kilit simgesinden claude.ai için mikrofona izin verip sayfayı yenile.','bad')}
+  if(c==='not_granted'){$('optMic').checked=false;store.set('pp-mic',false);micUI();flash(NV?'Mikrofon izni kapalı. Telefon ayarlarından bu uygulamaya mikrofon izni verebilirsin.':'Mikrofon izni kapalı. Tarayıcının adres çubuğundaki kilit simgesinden claude.ai için mikrofona izin verip sayfayı yenile.','bad')}
   else if(c!=='dismissed')flash(`Mikrofon açılamadı (${c||'bilinmeyen hata'}). Yazarak devam edebilirsin.`,'bad');
 }
 function micStart(){ // tıklama ya da tuş olayının içinden, hiçbir şey beklemeden çağrılır
@@ -197,7 +198,7 @@ document.addEventListener('keydown',e=>{
       dic.onFinal(({text})=>heard(text));
       dic.onState(({state,reason})=>{micState(state==='listening');if(state!=='listening'&&reason&&!/stopped|completed|hidden/.test(reason)&&wantMic&&st)flash(`Mikrofon kapandı (${reason}).`,'bad')});
     }
-  }
+  }else if(NV&&NV.dic){dic=NV.dic;dic.onPartial(({text})=>partial(text));dic.onFinal(({text})=>heard(text));dic.onState(({state})=>micState(state==='listening'))}
   ready=true;fillVoices();micUI();
 })();
 fillVoices();micUI();
